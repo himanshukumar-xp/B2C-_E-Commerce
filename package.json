@@ -1,0 +1,20 @@
+{
+  "name": "nexus-ecommerce",
+  "version": "1.0.0",
+  "description": "Full-Stack MERN E-Commerce Platform with Local Database and Demo Payment Gateway",
+  "main": "backend/server.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "node backend/server.js",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "seed": "node backend/seeder.js",
+    "test:phase1": "node backend/tests/phase1_health.test.js",
+    "test:phase2": "node backend/tests/phase2_api.test.js",
+    "test:phase45": "node backend/tests/phase4_5_products_orders.test.js",
+    "test:phase6": "node backend/tests/phase6_checkout_payment.test.js",
+    "test": "node backend/tests/run_all_tests.js"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
