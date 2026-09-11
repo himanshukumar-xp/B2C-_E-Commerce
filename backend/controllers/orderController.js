@@ -69,8 +69,10 @@ const getOrderById = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    // Check ownership or admin
-    if (order.user._id.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    // Check ownership or admin safely
+    const orderUserId = (order.user?._id || order.user)?.toString();
+    const reqUserId = (req.user?._id || req.user)?.toString();
+    if (orderUserId && reqUserId && orderUserId !== reqUserId && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to view this order',
@@ -84,7 +86,7 @@ const getOrderById = async (req, res) => {
 };
 
 // @desc    Process Demo Payment & Update order to paid
-// @route   POST /api/orders/:id/pay
+// @route   POST or PUT /api/orders/:id/pay
 // @access  Private
 const updateOrderToPaid = async (req, res) => {
   try {
@@ -94,8 +96,11 @@ const updateOrderToPaid = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    // Check authorization
-    if (order.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    // Check authorization safely (supporting populated or unpopulated user)
+    const orderUserId = (order.user?._id || order.user)?.toString();
+    const reqUserId = (req.user?._id || req.user)?.toString();
+
+    if (orderUserId && reqUserId && orderUserId !== reqUserId && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to complete payment for this order',
@@ -105,6 +110,7 @@ const updateOrderToPaid = async (req, res) => {
     const {
       paymentMethod,
       transactionId,
+      id,
       cardLast4,
       upiId,
       payerName,
@@ -115,21 +121,33 @@ const updateOrderToPaid = async (req, res) => {
     order.status = 'Processing';
     if (paymentMethod) order.paymentMethod = paymentMethod;
 
+    const txnIdentifier = transactionId || id || `DEMO_TXN_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+
     order.paymentResult = {
-      id: transactionId || `DEMO_TXN_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+      id: txnIdentifier,
       status: 'COMPLETED',
       update_time: new Date().toISOString(),
-      email_address: req.user.email,
-      cardLast4: cardLast4 || '4242',
-      upiId: upiId || `${req.user.name.toLowerCase().replace(/\s+/g, '')}@upi`,
+      email_address: req.user?.email || 'customer@nexus.com',
+      cardLast4: cardLast4 || (paymentMethod === 'Card' ? '4242' : undefined),
+      upiId: upiId || (paymentMethod === 'UPI' ? `${(req.user?.name || 'customer').toLowerCase().replace(/\s+/g, '')}@upi` : undefined),
+      payerName: payerName || req.user?.name || 'Alex Johnson',
     };
 
-    // Deduct stock for items
-    for (const item of order.orderItems) {
-      const product = await Product.findById(item.product);
-      if (product) {
-        product.stock = Math.max(0, product.stock - item.qty);
-        await product.save();
+    // Deduct stock for items safely
+    if (order.orderItems && Array.isArray(order.orderItems)) {
+      for (const item of order.orderItems) {
+        if (item.product) {
+          try {
+            const product = await Product.findById(item.product);
+            if (product) {
+              product.stock = Math.max(0, (product.stock || 0) - (item.qty || 1));
+              await product.save();
+            }
+          } catch (e) {
+            // non-fatal stock decrement warning
+            console.warn('Stock decrement warning for product:', item.product, e.message);
+          }
+        }
       }
     }
 
@@ -211,8 +229,10 @@ const cancelOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    // Check ownership or admin
-    if (order.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+    // Check ownership or admin safely
+    const orderUserId = (order.user?._id || order.user)?.toString();
+    const reqUserId = (req.user?._id || req.user)?.toString();
+    if (orderUserId && reqUserId && orderUserId !== reqUserId && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to cancel this order',

@@ -12,6 +12,33 @@ export const CartProvider = ({ children }) => {
     }
   });
 
+  const [savedForLater, setSavedForLater] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nexus_saved_for_later');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = localStorage.getItem('nexus_wishlist');
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  const [superCoins, setSuperCoins] = useState(() => {
+    try {
+      const coins = localStorage.getItem('nexus_supercoins');
+      return coins ? Number(coins) : 240;
+    } catch (e) {
+      return 240;
+    }
+  });
+
   const [coupon, setCoupon] = useState(() => {
     try {
       const savedCoupon = localStorage.getItem('nexus_coupon');
@@ -26,6 +53,18 @@ export const CartProvider = ({ children }) => {
   }, [cartItems]);
 
   useEffect(() => {
+    localStorage.setItem('nexus_saved_for_later', JSON.stringify(savedForLater));
+  }, [savedForLater]);
+
+  useEffect(() => {
+    localStorage.setItem('nexus_wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  useEffect(() => {
+    localStorage.setItem('nexus_supercoins', String(superCoins));
+  }, [superCoins]);
+
+  useEffect(() => {
     if (coupon) {
       localStorage.setItem('nexus_coupon', JSON.stringify(coupon));
     } else {
@@ -35,8 +74,10 @@ export const CartProvider = ({ children }) => {
 
   const addToCart = (product, qty = 1) => {
     setCartItems((prevItems) => {
-      const existItem = prevItems.find((x) => x.product === (product._id || product.product));
+      const pId = product._id || product.product;
+      const existItem = prevItems.find((x) => x.product === pId);
       const effectivePrice = Number(product.discountPrice > 0 ? product.discountPrice : product.price);
+      const originalPrice = Number(product.price || effectivePrice);
       const mainImage = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : (product.image || '');
 
       if (existItem) {
@@ -49,18 +90,22 @@ export const CartProvider = ({ children }) => {
         return [
           ...prevItems,
           {
-            product: product._id || product.product,
+            product: pId,
             title: product.title,
             image: mainImage,
             price: effectivePrice,
-            originalPrice: product.price,
+            originalPrice: originalPrice,
             stock: product.stock !== undefined ? product.stock : 10,
             category: product.category,
+            brand: product.brand || 'Nexus',
             qty: Number(qty),
           },
         ];
       }
     });
+
+    // Remove from saved for later if present
+    setSavedForLater((prev) => prev.filter((item) => item.product !== (product._id || product.product)));
   };
 
   const updateQty = (productId, qty) => {
@@ -80,6 +125,39 @@ export const CartProvider = ({ children }) => {
   const removeFromCart = (productId) => {
     setCartItems((prevItems) => prevItems.filter((x) => x.product !== productId));
   };
+
+  const saveForLater = (productId) => {
+    const item = cartItems.find((x) => x.product === productId);
+    if (!item) return;
+    setCartItems((prev) => prev.filter((x) => x.product !== productId));
+    setSavedForLater((prev) => {
+      if (prev.some((x) => x.product === productId)) return prev;
+      return [...prev, item];
+    });
+  };
+
+  const moveToCart = (productId) => {
+    const item = savedForLater.find((x) => x.product === productId);
+    if (!item) return;
+    setSavedForLater((prev) => prev.filter((x) => x.product !== productId));
+    addToCart(item, item.qty || 1);
+  };
+
+  const removeFromSaved = (productId) => {
+    setSavedForLater((prev) => prev.filter((x) => x.product !== productId));
+  };
+
+  const toggleWishlist = (productId) => {
+    setWishlist((prev) => {
+      if (prev.includes(productId)) {
+        return prev.filter((id) => id !== productId);
+      } else {
+        return [...prev, productId];
+      }
+    });
+  };
+
+  const isWishlisted = (productId) => wishlist.includes(productId);
 
   const clearCart = () => {
     setCartItems([]);
@@ -109,18 +187,26 @@ export const CartProvider = ({ children }) => {
 
   // Calculations
   const itemsCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
+
+  const totalMrp = Number(
+    cartItems.reduce((acc, item) => acc + (item.originalPrice || item.price) * item.qty, 0).toFixed(2)
+  );
+
   const itemsPrice = Number(
     cartItems.reduce((acc, item) => acc + item.price * item.qty, 0).toFixed(2)
   );
 
-  const discountAmount = coupon
+  const couponDiscount = coupon
     ? Number(((itemsPrice * coupon.percentage) / 100).toFixed(2))
     : 0;
 
-  const discountedItemsPrice = Math.max(0, itemsPrice - discountAmount);
+  const catalogDiscount = Math.max(0, totalMrp - itemsPrice);
+  const totalSavings = Number((catalogDiscount + couponDiscount).toFixed(2));
 
-  // Free shipping threshold: $100
-  const shippingPrice = itemsPrice === 0 || discountedItemsPrice >= 100 ? 0 : 15.0;
+  const discountedItemsPrice = Math.max(0, itemsPrice - couponDiscount);
+
+  // Free shipping threshold: $50
+  const shippingPrice = itemsPrice === 0 || discountedItemsPrice >= 50 ? 0 : 9.99;
 
   // 8% tax
   const taxPrice = Number((discountedItemsPrice * 0.08).toFixed(2));
@@ -128,20 +214,35 @@ export const CartProvider = ({ children }) => {
   // Total
   const totalPrice = Number((discountedItemsPrice + shippingPrice + taxPrice).toFixed(2));
 
+  // Earn 5 SuperCoins per $10 spent
+  const earnedCoins = Math.floor(totalPrice / 2);
+
   return (
     <CartContext.Provider
       value={{
         cartItems,
+        savedForLater,
+        wishlist,
+        superCoins,
         coupon,
         itemsCount,
+        totalMrp,
         itemsPrice,
-        discountAmount,
+        discountAmount: couponDiscount,
+        catalogDiscount,
+        totalSavings,
         shippingPrice,
         taxPrice,
         totalPrice,
+        earnedCoins,
         addToCart,
         updateQty,
         removeFromCart,
+        saveForLater,
+        moveToCart,
+        removeFromSaved,
+        toggleWishlist,
+        isWishlisted,
         clearCart,
         applyCoupon,
         removeCoupon,

@@ -72,8 +72,8 @@ const AuthModal = ({ isOpen, onClose }) => {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backdropFilter: 'blur(4px)',
         zIndex: 5000,
         display: 'flex',
         alignItems: 'center',
@@ -83,13 +83,14 @@ const AuthModal = ({ isOpen, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="glass-panel animate-fade-in"
         style={{
           width: '100%',
-          maxWidth: '460px',
-          padding: '32px',
+          maxWidth: '440px',
+          backgroundColor: '#ffffff',
+          borderRadius: '4px',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.25)',
+          padding: '28px',
           position: 'relative',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.7)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -98,29 +99,29 @@ const AuthModal = ({ isOpen, onClose }) => {
           onClick={onClose}
           style={{
             position: 'absolute',
-            top: '20px',
-            right: '20px',
-            background: 'rgba(255, 255, 255, 0.05)',
+            top: '16px',
+            right: '16px',
+            background: 'none',
             border: 'none',
             borderRadius: '50%',
             width: '32px',
             height: '32px',
-            color: 'var(--text-muted)',
+            color: '#64748b',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
           }}
         >
-          <X size={18} />
+          <X size={20} />
         </button>
 
         {/* Header Tabs */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.6rem', marginBottom: '8px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#212121', marginBottom: '6px' }}>
             {mode === 'login' ? 'Sign In to Nexus' : 'Create an Account'}
           </h2>
-          <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+          <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
             {mode === 'login'
               ? 'Access your orders, saved cart, and wishlist'
               : 'Join thousands of shoppers and sellers today'}
@@ -129,25 +130,25 @@ const AuthModal = ({ isOpen, onClose }) => {
           <div
             style={{
               display: 'flex',
-              background: 'rgba(255, 255, 255, 0.04)',
-              borderRadius: 'var(--radius-md)',
-              padding: '4px',
-              marginTop: '16px',
+              backgroundColor: '#f1f5f9',
+              borderRadius: '4px',
+              padding: '3px',
+              marginTop: '14px',
             }}
           >
             <button
               onClick={() => { setMode('login'); setErrorMessage(''); }}
               style={{
                 flex: 1,
-                padding: '8px',
-                borderRadius: '8px',
+                padding: '7px',
+                borderRadius: '3px',
                 border: 'none',
-                background: mode === 'login' ? 'var(--primary-gradient)' : 'transparent',
-                color: mode === 'login' ? '#ffffff' : 'var(--text-muted)',
-                fontWeight: 600,
-                fontSize: '0.88rem',
+                backgroundColor: mode === 'login' ? '#2874f0' : 'transparent',
+                color: mode === 'login' ? '#ffffff' : '#64748b',
+                fontWeight: 700,
+                fontSize: '0.86rem',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
+                transition: 'all 0.15s ease',
               }}
             >
               Sign In
@@ -156,15 +157,15 @@ const AuthModal = ({ isOpen, onClose }) => {
               onClick={() => { setMode('register'); setErrorMessage(''); }}
               style={{
                 flex: 1,
-                padding: '8px',
-                borderRadius: '8px',
+                padding: '7px',
+                borderRadius: '3px',
                 border: 'none',
-                background: mode === 'register' ? 'var(--primary-gradient)' : 'transparent',
-                color: mode === 'register' ? '#ffffff' : 'var(--text-muted)',
-                fontWeight: 600,
-                fontSize: '0.88rem',
+                backgroundColor: mode === 'register' ? '#2874f0' : 'transparent',
+                color: mode === 'register' ? '#ffffff' : '#64748b',
+                fontWeight: 700,
+                fontSize: '0.86rem',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
+                transition: 'all 0.15s ease',
               }}
             >
               Register
@@ -175,23 +176,23 @@ const AuthModal = ({ isOpen, onClose }) => {
         {/* Quick Demo Login Bar */}
         <div
           style={{
-            background: 'rgba(99, 102, 241, 0.08)',
-            border: '1px dashed rgba(99, 102, 241, 0.3)',
-            borderRadius: 'var(--radius-md)',
-            padding: '12px 14px',
-            marginBottom: '20px',
+            backgroundColor: '#eff6ff',
+            border: '1px dashed #bfdbfe',
+            borderRadius: '4px',
+            padding: '10px 12px',
+            marginBottom: '16px',
           }}
         >
-          <div style={{ fontSize: '0.78rem', color: 'var(--primary-500)', fontWeight: 700, marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ fontSize: '0.74rem', color: '#2874f0', fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <ShieldCheck size={14} />
-            QUICK 1-CLICK DEMO ACCOUNTS:
+            ONE-CLICK TEST LOGINS:
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <button
               type="button"
               onClick={() => handleQuickDemo('alex@nexus.com', 'alexpassword123', 'Demo Customer')}
               className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', padding: '6px 10px', justifyContent: 'center' }}
+              style={{ fontSize: '0.76rem', padding: '5px 8px', justifyContent: 'center', borderRadius: '2px' }}
             >
               👤 Customer Demo
             </button>
@@ -199,7 +200,7 @@ const AuthModal = ({ isOpen, onClose }) => {
               type="button"
               onClick={() => handleQuickDemo('admin@nexus.com', 'adminpassword123', 'Nexus Admin')}
               className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', padding: '6px 10px', justifyContent: 'center' }}
+              style={{ fontSize: '0.76rem', padding: '5px 8px', justifyContent: 'center', borderRadius: '2px' }}
             >
               👑 Admin Demo
             </button>
@@ -209,13 +210,13 @@ const AuthModal = ({ isOpen, onClose }) => {
         {errorMessage && (
           <div
             style={{
-              padding: '10px 14px',
-              borderRadius: '8px',
-              background: 'rgba(244, 63, 94, 0.15)',
-              border: '1px solid rgba(244, 63, 94, 0.3)',
-              color: '#fb7185',
-              fontSize: '0.85rem',
-              marginBottom: '16px',
+              padding: '8px 12px',
+              borderRadius: '4px',
+              backgroundColor: '#fff1f2',
+              border: '1px solid #fecdd3',
+              color: '#e11d48',
+              fontSize: '0.82rem',
+              marginBottom: '14px',
             }}
           >
             {errorMessage}
@@ -228,7 +229,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             <div className="form-group">
               <label className="form-label">Full Name</label>
               <div style={{ position: 'relative' }}>
-                <User size={18} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '13px' }} />
+                <User size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '11px' }} />
                 <input
                   type="text"
                   name="name"
@@ -237,7 +238,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   value={formData.name}
                   onChange={handleChange}
                   className="form-control"
-                  style={{ paddingLeft: '40px' }}
+                  style={{ paddingLeft: '38px' }}
                 />
               </div>
             </div>
@@ -246,16 +247,16 @@ const AuthModal = ({ isOpen, onClose }) => {
           <div className="form-group">
             <label className="form-label">Email Address</label>
             <div style={{ position: 'relative' }}>
-              <Mail size={18} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '13px' }} />
+              <Mail size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '11px' }} />
               <input
                 type="email"
                 name="email"
                 required
-                placeholder="name@example.com"
+                placeholder="you@example.com"
                 value={formData.email}
                 onChange={handleChange}
                 className="form-control"
-                style={{ paddingLeft: '40px' }}
+                style={{ paddingLeft: '38px' }}
               />
             </div>
           </div>
@@ -263,7 +264,7 @@ const AuthModal = ({ isOpen, onClose }) => {
           <div className="form-group">
             <label className="form-label">Password</label>
             <div style={{ position: 'relative' }}>
-              <Lock size={18} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '13px' }} />
+              <Lock size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '11px' }} />
               <input
                 type="password"
                 name="password"
@@ -272,14 +273,14 @@ const AuthModal = ({ isOpen, onClose }) => {
                 value={formData.password}
                 onChange={handleChange}
                 className="form-control"
-                style={{ paddingLeft: '40px' }}
+                style={{ paddingLeft: '38px' }}
               />
             </div>
           </div>
 
           {mode === 'register' && (
             <div className="form-group">
-              <label className="form-label">Account Role</label>
+              <label className="form-label">Account Type</label>
               <select
                 name="role"
                 value={formData.role}
@@ -287,7 +288,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 className="form-control"
               >
                 <option value="customer">Shopper / Customer</option>
-                <option value="seller">Seller / Vendor</option>
+                <option value="admin">Merchant / Admin</option>
               </select>
             </div>
           )}
@@ -295,17 +296,11 @@ const AuthModal = ({ isOpen, onClose }) => {
           <button
             type="submit"
             disabled={loading}
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: '12px', padding: '12px' }}
+            className="btn btn-buy-now btn-lg"
+            style={{ width: '100%', marginTop: '12px', borderRadius: '2px', fontWeight: 800 }}
           >
-            {loading ? (
-              'Authenticating...'
-            ) : (
-              <>
-                <span>{mode === 'login' ? 'Sign In to Account' : 'Create Account'}</span>
-                <ArrowRight size={16} />
-              </>
-            )}
+            <span>{loading ? 'Authenticating...' : mode === 'login' ? 'CONTINUE' : 'CREATE ACCOUNT'}</span>
+            <ArrowRight size={16} />
           </button>
         </form>
       </div>

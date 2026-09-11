@@ -9,7 +9,6 @@ import {
   MapPin,
   HelpCircle,
   CreditCard,
-  ShoppingBag,
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { useCart } from '../context/CartContext';
@@ -95,7 +94,6 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        // If user chose to restore items to cart, add them back
         if (restoreToCart && order.orderItems && order.orderItems.length > 0) {
           order.orderItems.forEach((item) => {
             addToCart(
@@ -109,17 +107,17 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
               item.qty
             );
           });
-          addToast('Items have been restored back to your Shopping Cart!', 'info');
+          addToast('Items restored back to your Shopping Cart!', 'info');
         }
 
         addToast(data.message || 'Order cancelled successfully', 'success');
-        onOrderCancelled(data.order);
+        if (onOrderCancelled) onOrderCancelled(data.order);
         onClose();
       } else {
         addToast(data.message || 'Failed to cancel order', 'error');
       }
     } catch (err) {
-      addToast('Error connecting to order cancellation service', 'error');
+      addToast('Error connecting to cancellation service', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -130,8 +128,8 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        backdropFilter: 'blur(10px)',
+        backgroundColor: 'rgba(0, 0, 0, 0.65)',
+        backdropFilter: 'blur(4px)',
         zIndex: 6000,
         display: 'flex',
         alignItems: 'center',
@@ -141,17 +139,16 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
       onClick={onClose}
     >
       <div
-        className="glass-panel animate-fade-in"
         style={{
           width: '100%',
-          maxWidth: '560px',
+          maxWidth: '540px',
           maxHeight: '90vh',
           overflowY: 'auto',
-          padding: '30px',
+          padding: '28px',
           position: 'relative',
-          borderRadius: '24px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.8)',
-          border: '1px solid rgba(244, 63, 94, 0.3)',
+          borderRadius: '4px',
+          backgroundColor: '#ffffff',
+          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.25)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -160,75 +157,69 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
           onClick={onClose}
           style={{
             position: 'absolute',
-            top: '20px',
-            right: '20px',
-            background: 'rgba(255, 255, 255, 0.05)',
+            top: '18px',
+            right: '18px',
+            background: 'none',
             border: 'none',
-            borderRadius: '50%',
-            width: '32px',
-            height: '32px',
-            color: 'var(--text-muted)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            color: '#64748b',
             cursor: 'pointer',
           }}
         >
-          <X size={18} />
+          <X size={20} />
         </button>
 
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '18px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
           <div
             style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '12px',
-              background: 'rgba(244, 63, 94, 0.15)',
-              border: '1px solid rgba(244, 63, 94, 0.3)',
+              width: '42px',
+              height: '42px',
+              borderRadius: '4px',
+              backgroundColor: '#fff1f2',
+              color: '#e11d48',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <AlertTriangle size={24} color="#fb7185" />
+            <AlertTriangle size={22} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.45rem', fontWeight: 800 }}>Cancel Order #{order._id.slice(-6)}</h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121' }}>Cancel Order #{order._id.slice(-6).toUpperCase()}</h2>
+            <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
               Total: <strong>${order.totalPrice?.toFixed(2)}</strong> • {order.orderItems?.length || 0} items
             </p>
           </div>
         </div>
 
-        {/* Demo Refund Guarantee Notice */}
+        {/* Refund Notice */}
         {order.isPaid && (
           <div
             style={{
-              padding: '12px 16px',
-              borderRadius: '12px',
-              background: 'rgba(16, 185, 129, 0.12)',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
-              marginBottom: '20px',
+              padding: '12px 14px',
+              borderRadius: '4px',
+              backgroundColor: '#f0fdf4',
+              border: '1px solid #bbf7d0',
+              marginBottom: '18px',
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
+              gap: '10px',
             }}
           >
-            <CheckCircle2 size={20} color="var(--accent-emerald)" style={{ flexShrink: 0 }} />
-            <div style={{ fontSize: '0.82rem', color: '#f8fafc' }}>
-              <strong>Instant Demo Refund:</strong> Full payment of <strong>${order.totalPrice?.toFixed(2)}</strong> will be credited back to your original payment method ({order.paymentMethod}).
+            <CheckCircle2 size={18} color="#16a34a" style={{ flexShrink: 0 }} />
+            <div style={{ fontSize: '0.82rem', color: '#166534' }}>
+              <strong>Demo Refund:</strong> Full payment of <strong>${order.totalPrice?.toFixed(2)}</strong> will be refunded to your {order.paymentMethod}.
             </div>
           </div>
         )}
 
         <form onSubmit={handleCancelSubmit}>
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)', display: 'block', marginBottom: '10px' }}>
-              Please select a cancellation reason:
+            <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#212121', display: 'block', marginBottom: '10px' }}>
+              Select Reason for Cancellation:
             </label>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {CANCELLATION_REASONS.map((r) => {
                 const Icon = r.icon;
                 const isSelected = selectedReason === r.id;
@@ -238,11 +229,11 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px',
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      background: isSelected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                      border: isSelected ? '1px solid var(--primary-500)' : '1px solid var(--border-subtle)',
+                      gap: '10px',
+                      padding: '10px 12px',
+                      borderRadius: '4px',
+                      backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                      border: isSelected ? '1px solid #2874f0' : '1px solid #e2e8f0',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
@@ -252,14 +243,14 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
                       name="cancel_reason"
                       checked={isSelected}
                       onChange={() => setSelectedReason(r.id)}
-                      style={{ accentColor: 'var(--primary-500)', cursor: 'pointer' }}
+                      style={{ accentColor: '#2874f0', cursor: 'pointer' }}
                     />
-                    <Icon size={16} color={isSelected ? 'var(--primary-500)' : 'var(--text-dim)'} />
+                    <Icon size={16} color={isSelected ? '#2874f0' : '#64748b'} />
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 600, color: isSelected ? '#ffffff' : 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: isSelected ? '#2874f0' : '#212121' }}>
                         {r.label}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
+                      <div style={{ fontSize: '0.72rem', color: '#878787' }}>
                         {r.desc}
                       </div>
                     </div>
@@ -269,12 +260,11 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
             </div>
           </div>
 
-          {/* Additional Comments */}
-          <div className="form-group" style={{ marginBottom: '18px' }}>
+          <div className="form-group" style={{ marginBottom: '16px' }}>
             <label className="form-label">Additional Comments (Optional)</label>
             <textarea
               rows={2}
-              placeholder="Tell us what went wrong or how we can improve..."
+              placeholder="Tell us what went wrong..."
               value={comments}
               onChange={(e) => setComments(e.target.value)}
               className="form-control"
@@ -282,24 +272,23 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
             />
           </div>
 
-          {/* Restore Items Option */}
           <div
             style={{
-              padding: '12px 14px',
-              borderRadius: '10px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid var(--border-subtle)',
-              marginBottom: '22px',
+              padding: '10px 12px',
+              borderRadius: '4px',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              marginBottom: '20px',
             }}
           >
             <label
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px',
+                gap: '8px',
                 cursor: 'pointer',
                 fontSize: '0.85rem',
-                color: 'var(--text-main)',
+                color: '#212121',
                 fontWeight: 600,
               }}
             >
@@ -307,25 +296,18 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
                 type="checkbox"
                 checked={restoreToCart}
                 onChange={(e) => setRestoreToCart(e.target.checked)}
-                style={{ width: '16px', height: '16px', accentColor: 'var(--primary-500)', cursor: 'pointer' }}
+                style={{ width: '16px', height: '16px', accentColor: '#2874f0' }}
               />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <ShoppingBag size={15} color="var(--primary-500)" />
-                <span>Move order items back into my active Shopping Cart</span>
-              </div>
+              <span>Move items back to my active cart</span>
             </label>
-            <p style={{ fontSize: '0.74rem', color: 'var(--text-dim)', marginLeft: '26px', marginTop: '2px' }}>
-              Allows you to easily re-order with updated quantities, alternate payment, or new address.
-            </p>
           </div>
 
-          {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div style={{ display: 'flex', gap: '10px' }}>
             <button
               type="button"
               onClick={onClose}
               className="btn btn-secondary"
-              style={{ flex: 1 }}
+              style={{ flex: 1, borderRadius: '2px' }}
             >
               Keep My Order
             </button>
@@ -333,9 +315,9 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
               type="submit"
               disabled={isSubmitting}
               className="btn btn-danger"
-              style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              style={{ flex: 1, borderRadius: '2px', fontWeight: 700 }}
             >
-              {isSubmitting ? 'Cancelling Order...' : 'Confirm Cancellation'}
+              {isSubmitting ? 'Cancelling...' : 'Confirm Cancellation'}
             </button>
           </div>
         </form>

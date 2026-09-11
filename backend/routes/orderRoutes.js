@@ -22,7 +22,8 @@ router.route('/:id')
   .get(protect, getOrderById);
 
 router.route('/:id/pay')
-  .post(protect, updateOrderToPaid);
+  .post(protect, updateOrderToPaid)
+  .put(protect, updateOrderToPaid);
 
 router.route('/:id/cancel')
   .post(protect, cancelOrder);

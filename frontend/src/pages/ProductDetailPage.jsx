@@ -1,15 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Star,
   ShoppingCart,
   Zap,
   ArrowLeft,
-  ShieldCheck,
   Truck,
   RotateCcw,
   Check,
   Send,
-  User,
+  MapPin,
+  Tag,
+  Heart,
+  ChevronRight,
+  Plus,
+  Minus,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -24,7 +28,11 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
 
-  const { addToCart } = useCart();
+  // Flipkart Pincode Delivery Checker
+  const [pincode, setPincode] = useState('98101');
+  const [pincodeChecked, setPincodeChecked] = useState(true);
+
+  const { addToCart, toggleWishlist, isWishlisted } = useCart();
   const { user, isAuthenticated } = useAuth();
   const { addToast } = useToast();
 
@@ -52,25 +60,34 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '60px 24px' }}>
-        <div className="skeleton" style={{ height: '500px', borderRadius: '20px' }} />
+      <div style={{ backgroundColor: '#f1f2f4', minHeight: '80vh', padding: '30px 0' }}>
+        <div className="container">
+          <div className="skeleton" style={{ height: '560px', backgroundColor: '#ffffff', borderRadius: '4px' }} />
+        </div>
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="container" style={{ padding: '60px 24px', textAlign: 'center' }}>
-        <h2>Product not found</h2>
-        <button onClick={onBack} className="btn btn-secondary" style={{ marginTop: '16px' }}>
-          Back to Shop
-        </button>
+      <div style={{ backgroundColor: '#f1f2f4', minHeight: '80vh', padding: '50px 0' }}>
+        <div className="container" style={{ textAlign: 'center' }}>
+          <h2>Product not found</h2>
+          <button onClick={onBack} className="btn btn-primary" style={{ marginTop: '16px' }}>
+            Back to Catalog
+          </button>
+        </div>
       </div>
     );
   }
 
   const effectivePrice = product.discountPrice || product.price;
+  const discountPercent =
+    product.discountPrice && product.discountPrice < product.price
+      ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
+      : null;
   const savings = product.discountPrice ? (product.price - product.discountPrice).toFixed(2) : null;
+  const wishlisted = isWishlisted(product._id);
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
@@ -80,6 +97,16 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
   const handleBuyNow = () => {
     addToCart(product, quantity);
     onNavigateCheckout();
+  };
+
+  const handlePincodeCheck = (e) => {
+    e.preventDefault();
+    if (!pincode || pincode.trim().length < 4) {
+      addToast('Please enter a valid 5-6 digit delivery pincode', 'error');
+      return;
+    }
+    setPincodeChecked(true);
+    addToast(`Delivery available to pincode ${pincode}!`, 'success');
   };
 
   const handleReviewSubmit = async (e) => {
@@ -107,7 +134,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
       if (res.ok) {
         addToast('Review submitted successfully!', 'success');
         setReviewComment('');
-        fetchProduct(); // reload reviews
+        fetchProduct();
       } else {
         addToast(data.message || 'Error submitting review', 'error');
       }
@@ -119,413 +146,575 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
   };
 
   return (
-    <div className="container animate-fade-in" style={{ padding: '40px 24px' }}>
-      {/* Back button */}
-      <button
-        onClick={onBack}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: 'none',
-          border: 'none',
-          color: 'var(--text-muted)',
-          fontSize: '0.9rem',
-          fontWeight: 600,
-          cursor: 'pointer',
-          marginBottom: '28px',
-          transition: 'color 0.15s ease',
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.color = '#ffffff'}
-        onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
-      >
-        <ArrowLeft size={16} />
-        <span>Back to Catalog</span>
-      </button>
-
-      {/* Main Details Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: '48px',
-          marginBottom: '60px',
-        }}
-      >
-        {/* Left: Image Gallery */}
-        <div>
-          <div
-            className="glass-panel"
+    <div style={{ backgroundColor: '#f1f2f4', minHeight: '90vh', padding: '16px 0 40px' }}>
+      <div className="container">
+        {/* Breadcrumbs Navigation */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.8rem',
+            color: '#878787',
+            marginBottom: '12px',
+          }}
+        >
+          <button
+            onClick={onBack}
             style={{
-              borderRadius: '20px',
-              overflow: 'hidden',
-              height: '420px',
-              backgroundColor: '#070a12',
-              marginBottom: '16px',
+              background: 'none',
+              border: 'none',
+              color: '#2874f0',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontWeight: 600,
             }}
           >
-            <img
-              src={product.images[selectedImageIndex] || product.images[0]}
-              alt={product.title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          </div>
-
-          {/* Thumbnails */}
-          {product.images.length > 1 && (
-            <div style={{ display: 'flex', gap: '12px' }}>
-              {product.images.map((img, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => setSelectedImageIndex(idx)}
-                  style={{
-                    width: '80px',
-                    height: '80px',
-                    borderRadius: '12px',
-                    overflow: 'hidden',
-                    cursor: 'pointer',
-                    border: selectedImageIndex === idx ? '2px solid var(--primary-500)' : '1px solid var(--border-subtle)',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Right: Details & Purchase Actions */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <span className="badge badge-primary">{product.category}</span>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-dim)' }}>Brand: {product.brand}</span>
-          </div>
-
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '16px' }}>
+            <ArrowLeft size={14} />
+            <span>Back</span>
+          </button>
+          <span>/</span>
+          <span>Home</span>
+          <ChevronRight size={12} />
+          <span>{product.category}</span>
+          <ChevronRight size={12} />
+          <span>{product.brand}</span>
+          <ChevronRight size={12} />
+          <span style={{ color: '#212121', fontWeight: 600, maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {product.title}
-          </h1>
-
-          {/* Rating */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', color: '#f59e0b' }}>
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star
-                  key={s}
-                  size={16}
-                  fill={s <= Math.round(product.rating || 4.5) ? '#f59e0b' : 'none'}
-                  color="#f59e0b"
-                />
-              ))}
-              <span style={{ fontWeight: 700, marginLeft: '6px', color: '#ffffff' }}>
-                {product.rating ? product.rating.toFixed(1) : '4.5'}
-              </span>
-            </div>
-            <span style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>
-              ({product.numReviews || product.reviews?.length || 0} customer reviews)
-            </span>
-          </div>
-
-          {/* Price */}
-          <div
-            style={{
-              padding: '18px 24px',
-              borderRadius: '16px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid var(--border-subtle)',
-              marginBottom: '24px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
-              <span style={{ fontSize: '2.4rem', fontWeight: 800, color: '#ffffff' }}>
-                ${effectivePrice.toFixed(2)}
-              </span>
-              {product.discountPrice > 0 && (
-                <span style={{ fontSize: '1.2rem', color: 'var(--text-dim)', textDecoration: 'line-through' }}>
-                  ${product.price.toFixed(2)}
-                </span>
-              )}
-            </div>
-            {savings && (
-              <div style={{ fontSize: '0.85rem', color: 'var(--accent-emerald)', fontWeight: 600, marginTop: '4px' }}>
-                ⚡ You save ${savings} (Launch Promotion)
-              </div>
-            )}
-            <div style={{ fontSize: '0.82rem', color: product.stock > 0 ? 'var(--accent-emerald)' : '#f43f5e', marginTop: '6px', fontWeight: 600 }}>
-              {product.stock > 0 ? `✓ In Stock (${product.stock} units available)` : '✕ Currently Out of Stock'}
-            </div>
-          </div>
-
-          {/* Description */}
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', lineHeight: 1.7, marginBottom: '28px' }}>
-            {product.description}
-          </p>
-
-          {/* Quantity and Actions */}
-          {product.stock > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '32px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <span style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-muted)' }}>Quantity:</span>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: 'var(--radius-md)',
-                  }}
-                >
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#ffffff',
-                      padding: '8px 14px',
-                      cursor: 'pointer',
-                      fontSize: '1.1rem',
-                    }}
-                  >
-                    -
-                  </button>
-                  <span style={{ padding: '0 12px', fontWeight: 700 }}>{quantity}</span>
-                  <button
-                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#ffffff',
-                      padding: '8px 14px',
-                      cursor: 'pointer',
-                      fontSize: '1.1rem',
-                    }}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <button
-                  onClick={handleAddToCart}
-                  className="btn btn-secondary btn-lg"
-                  style={{ flex: 1, minWidth: '160px', display: 'flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <ShoppingCart size={18} />
-                  <span>Add to Cart</span>
-                </button>
-                <button
-                  onClick={handleBuyNow}
-                  className="btn btn-primary btn-lg"
-                  style={{ flex: 1, minWidth: '160px', display: 'flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <Zap size={18} />
-                  <span>Buy Now</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Guarantees Box */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '12px',
-              padding: '16px',
-              borderRadius: '12px',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Truck size={18} color="var(--primary-500)" />
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Free over $100</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ShieldCheck size={18} color="var(--accent-emerald)" />
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>2-Yr Warranty</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <RotateCcw size={18} color="var(--accent-cyan)" />
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>30-Day Return</span>
-            </div>
-          </div>
+          </span>
         </div>
-      </div>
 
-      {/* Specifications Table */}
-      {product.specs && product.specs.length > 0 && (
-        <section className="glass-panel" style={{ padding: '32px', borderRadius: '20px', marginBottom: '40px' }}>
-          <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '20px' }}>
-            Technical Specifications
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-            {product.specs.map((spec, i) => (
-              <div
-                key={i}
+        {/* Main Flipkart Desktop Card Container */}
+        <div
+          style={{
+            backgroundColor: '#ffffff',
+            borderRadius: '4px',
+            border: '1px solid #e5e7eb',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            padding: '24px',
+            display: 'grid',
+            gridTemplateColumns: '460px 1fr',
+            gap: '36px',
+            alignItems: 'start',
+            marginBottom: '20px',
+          }}
+        >
+          {/* Left Column: Sticky Gallery & Action Buttons */}
+          <div style={{ position: 'sticky', top: '130px' }}>
+            {/* Main Image Box */}
+            <div
+              style={{
+                border: '1px solid #e2e8f0',
+                borderRadius: '4px',
+                padding: '20px',
+                height: '420px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                position: 'relative',
+                backgroundColor: '#ffffff',
+                marginBottom: '16px',
+              }}
+            >
+              {/* Wishlist Button in Image Corner */}
+              <button
+                onClick={() => toggleWishlist(product._id)}
                 style={{
+                  position: 'absolute',
+                  top: '12px',
+                  right: '12px',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #e2e8f0',
                   display: 'flex',
-                  justifyContent: 'space-between',
-                  padding: '12px 16px',
-                  borderRadius: '10px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.05)',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
                 }}
               >
-                <span style={{ color: 'var(--text-dim)', fontSize: '0.88rem' }}>{spec.key}</span>
-                <span style={{ color: '#ffffff', fontWeight: 600, fontSize: '0.88rem' }}>{spec.value}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+                <Heart size={18} color={wishlisted ? '#e11d48' : '#94a3b8'} fill={wishlisted ? '#e11d48' : 'none'} />
+              </button>
 
-      {/* Customer Reviews Section */}
-      <section className="glass-panel" style={{ padding: '32px', borderRadius: '20px' }}>
-        <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '24px' }}>
-          Customer Reviews & Ratings ({product.reviews?.length || 0})
-        </h3>
+              <img
+                src={product.images[selectedImageIndex] || product.images[0]}
+                alt={product.title}
+                style={{
+                  maxHeight: '100%',
+                  maxWidth: '100%',
+                  objectFit: 'contain',
+                }}
+              />
+            </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '36px' }}>
-          {/* Reviews List */}
-          <div>
-            {(!product.reviews || product.reviews.length === 0) ? (
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                No customer reviews yet. Be the first to review this product!
-              </p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {product.reviews.map((rev, idx) => (
+            {/* Image Thumbnails Strip */}
+            {product.images.length > 1 && (
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', overflowX: 'auto' }}>
+                {product.images.map((img, idx) => (
                   <div
                     key={idx}
+                    onClick={() => setSelectedImageIndex(idx)}
                     style={{
-                      padding: '16px',
-                      borderRadius: '12px',
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      width: '64px',
+                      height: '64px',
+                      borderRadius: '3px',
+                      border: selectedImageIndex === idx ? '2px solid #2874f0' : '1px solid #e2e8f0',
+                      padding: '4px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#ffffff',
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div
-                          style={{
-                            width: '28px',
-                            height: '28px',
-                            borderRadius: '50%',
-                            background: 'var(--primary-gradient)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {rev.name ? rev.name[0] : 'U'}
-                        </div>
-                        <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{rev.name}</span>
-                      </div>
-                      <div style={{ display: 'flex', color: '#f59e0b' }}>
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star
-                            key={s}
-                            size={13}
-                            fill={s <= rev.rating ? '#f59e0b' : 'none'}
-                            color="#f59e0b"
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                      "{rev.comment}"
-                    </p>
+                    <img src={img} alt="" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
                   </div>
                 ))}
               </div>
             )}
-          </div>
 
-          {/* Write a Review Box */}
-          <div
-            style={{
-              padding: '24px',
-              borderRadius: '16px',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '14px' }}>
-              Write a Review
-            </h4>
-
-            {isAuthenticated ? (
-              <form onSubmit={handleReviewSubmit}>
-                <div style={{ marginBottom: '14px' }}>
-                  <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                    Rating (Stars)
-                  </label>
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <button
-                        type="button"
-                        key={s}
-                        onClick={() => setReviewRating(s)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: '2px',
-                        }}
-                      >
-                        <Star
-                          size={22}
-                          fill={s <= reviewRating ? '#f59e0b' : 'none'}
-                          color="#f59e0b"
-                        />
-                      </button>
-                    ))}
-                  </div>
+            {/* Quantity Stepper */}
+            {product.stock > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', padding: '0 4px' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4b5563' }}>Select Quantity:</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      border: '1px solid #d1d5db',
+                      backgroundColor: '#ffffff',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <Minus size={13} />
+                  </button>
+                  <span style={{ width: '32px', textAlign: 'center', fontWeight: 700, fontSize: '0.9rem' }}>
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(product.stock || 10, q + 1))}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      border: '1px solid #d1d5db',
+                      backgroundColor: '#ffffff',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <Plus size={13} />
+                  </button>
                 </div>
-
-                <div className="form-group">
-                  <label className="form-label">Your Review</label>
-                  <textarea
-                    rows={4}
-                    required
-                    placeholder="Share your experience with this product..."
-                    value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
-                    className="form-control"
-                    style={{ resize: 'vertical' }}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submittingReview}
-                  className="btn btn-primary btn-sm"
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '10px' }}
-                >
-                  <Send size={14} />
-                  <span>{submittingReview ? 'Submitting...' : 'Submit Review'}</span>
-                </button>
-              </form>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
-                  Please sign in to share your customer feedback on this product.
-                </p>
-                <button
-                  onClick={onOpenAuth}
-                  className="btn btn-primary btn-sm"
-                >
-                  Sign In to Review
-                </button>
               </div>
             )}
+
+            {/* Flipkart Action Buttons (Amber ADD TO CART & Orange BUY NOW) */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <button
+                onClick={handleAddToCart}
+                disabled={product.stock <= 0}
+                className="btn btn-cart btn-lg"
+                style={{
+                  borderRadius: '2px',
+                  letterSpacing: '0.02em',
+                }}
+              >
+                <ShoppingCart size={18} />
+                <span>ADD TO CART</span>
+              </button>
+
+              <button
+                onClick={handleBuyNow}
+                disabled={product.stock <= 0}
+                className="btn btn-buy-now btn-lg"
+                style={{
+                  borderRadius: '2px',
+                  letterSpacing: '0.02em',
+                }}
+              >
+                <Zap size={18} />
+                <span>BUY NOW</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: Details, Offers & Pincode Checker */}
+          <div>
+            {/* Brand & Category */}
+            <div style={{ fontSize: '0.8rem', color: '#878787', fontWeight: 600, textTransform: 'uppercase', marginBottom: '4px' }}>
+              {product.brand} • {product.category}
+            </div>
+
+            {/* Product Title */}
+            <h1
+              style={{
+                fontSize: '1.4rem',
+                fontWeight: 600,
+                color: '#212121',
+                lineHeight: 1.35,
+                marginBottom: '10px',
+              }}
+            >
+              {product.title}
+            </h1>
+
+            {/* Flipkart Rating & Assured Badge */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                marginBottom: '16px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <div className="rating-pill">
+                <span>{product.rating ? product.rating.toFixed(1) : '4.5'}</span>
+                <Star size={12} fill="#ffffff" color="#ffffff" />
+              </div>
+
+              <span style={{ fontSize: '0.85rem', color: '#878787', fontWeight: 600 }}>
+                {product.numReviews || 48} Ratings & {product.reviews?.length || 12} Reviews
+              </span>
+
+              {/* Nexus Assured Badge */}
+              <div className="assured-badge" title="Nexus Assured: Quality Checked & Guaranteed">
+                <span>Nexus</span>
+                <span className="star-icon">✦</span>
+                <span>Assured</span>
+              </div>
+            </div>
+
+            {/* Flipkart Special Price Callout */}
+            <div style={{ fontSize: '0.78rem', color: '#388e3c', fontWeight: 700, marginBottom: '4px' }}>
+              Special price
+            </div>
+
+            {/* Pricing Details */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                gap: '12px',
+                marginBottom: '16px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '1.85rem',
+                  fontWeight: 800,
+                  color: '#212121',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                ${effectivePrice.toFixed(2)}
+              </span>
+
+              {product.discountPrice > 0 && (
+                <>
+                  <span
+                    style={{
+                      fontSize: '1rem',
+                      color: '#878787',
+                      textDecoration: 'line-through',
+                    }}
+                  >
+                    ${product.price.toFixed(2)}
+                  </span>
+
+                  {discountPercent && (
+                    <span
+                      style={{
+                        fontSize: '1rem',
+                        color: '#388e3c',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {discountPercent}% off
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Stock status */}
+            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: product.stock > 0 ? '#16a34a' : '#dc2626', marginBottom: '20px' }}>
+              {product.stock > 0 ? `In Stock (${product.stock} units left)` : 'Currently Out of Stock'}
+            </div>
+
+            {/* Flipkart "Available Offers" Section */}
+            <div
+              style={{
+                borderTop: '1px solid #f1f5f9',
+                borderBottom: '1px solid #f1f5f9',
+                padding: '16px 0',
+                marginBottom: '20px',
+              }}
+            >
+              <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#212121', marginBottom: '12px' }}>
+                Available Offers
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem' }}>
+                  <Tag size={16} color="#388e3c" style={{ marginTop: '2px', flexShrink: 0 }} />
+                  <span>
+                    <strong>Bank Offer:</strong> 10% instant discount on HDFC/ICICI Credit Cards up to $50. <span style={{ color: '#2874f0', cursor: 'pointer', fontWeight: 600 }}>T&C</span>
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem' }}>
+                  <Tag size={16} color="#388e3c" style={{ marginTop: '2px', flexShrink: 0 }} />
+                  <span>
+                    <strong>Special Price:</strong> Get extra 20% off using coupon code <strong style={{ color: '#2874f0' }}>SAVE20</strong> at checkout.
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem' }}>
+                  <Tag size={16} color="#388e3c" style={{ marginTop: '2px', flexShrink: 0 }} />
+                  <span>
+                    <strong>Partner Offer:</strong> Earn <strong>50 SuperCoins</strong> with this purchase to redeem for future discounts.
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.85rem' }}>
+                  <Tag size={16} color="#388e3c" style={{ marginTop: '2px', flexShrink: 0 }} />
+                  <span>
+                    <strong>No Cost EMI:</strong> Available on leading bank credit cards starting at $22/month. <span style={{ color: '#2874f0', cursor: 'pointer', fontWeight: 600 }}>View Plans</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Flipkart Delivery Pincode Checker */}
+            <div
+              style={{
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '4px',
+                padding: '16px 20px',
+                marginBottom: '24px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 700, color: '#212121', marginBottom: '10px' }}>
+                <MapPin size={16} color="#2874f0" />
+                <span>Delivery & COD Availability</span>
+              </div>
+
+              <form onSubmit={handlePincodeCheck} style={{ display: 'flex', gap: '8px', maxWidth: '340px', marginBottom: '12px' }}>
+                <input
+                  type="text"
+                  placeholder="Enter Delivery Pincode"
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '2px',
+                    fontSize: '0.88rem',
+                    outline: 'none',
+                  }}
+                />
+                <button
+                  type="submit"
+                  style={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #2874f0',
+                    color: '#2874f0',
+                    fontWeight: 700,
+                    padding: '8px 16px',
+                    borderRadius: '2px',
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Check
+                </button>
+              </form>
+
+              {pincodeChecked && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.82rem', color: '#334155' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Truck size={14} color="#16a34a" />
+                    <span><strong>Delivery by Tomorrow, 5:00 PM</strong> | <span style={{ color: '#16a34a', fontWeight: 700 }}>Free Delivery</span></span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Check size={14} color="#16a34a" />
+                    <span>Cash on Delivery available</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <RotateCcw size={14} color="#2874f0" />
+                    <span>7 Days Replacement Policy</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Description */}
+            <div style={{ marginBottom: '24px' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#212121', marginBottom: '8px' }}>
+                Product Overview
+              </h3>
+              <p style={{ color: '#4b5563', fontSize: '0.92rem', lineHeight: 1.6 }}>
+                {product.description}
+              </p>
+            </div>
+
+            {/* Technical Specifications Table (Flipkart Style) */}
+            {product.specs && product.specs.length > 0 && (
+              <div style={{ marginBottom: '32px' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#212121', marginBottom: '12px' }}>
+                  Specifications
+                </h3>
+
+                <div style={{ border: '1px solid #e5e7eb', borderRadius: '4px', overflow: 'hidden' }}>
+                  {product.specs.map((spec, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '180px 1fr',
+                        padding: '10px 16px',
+                        backgroundColor: i % 2 === 0 ? '#f8fafc' : '#ffffff',
+                        borderBottom: i < product.specs.length - 1 ? '1px solid #f1f5f9' : 'none',
+                        fontSize: '0.88rem',
+                      }}
+                    >
+                      <span style={{ color: '#878787', fontWeight: 500 }}>{spec.key}</span>
+                      <span style={{ color: '#212121', fontWeight: 600 }}>{spec.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Ratings & Customer Reviews Section */}
+            <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '24px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#212121' }}>
+                  Ratings & Reviews
+                </h3>
+                <div className="rating-pill" style={{ fontSize: '0.9rem', padding: '4px 10px' }}>
+                  <span>{product.rating ? product.rating.toFixed(1) : '4.5'}</span>
+                  <Star size={13} fill="#ffffff" color="#ffffff" />
+                </div>
+              </div>
+
+              {/* Review Input Box */}
+              <form
+                onSubmit={handleReviewSubmit}
+                style={{
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '4px',
+                  padding: '16px',
+                  marginBottom: '20px',
+                }}
+              >
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#212121', marginBottom: '8px' }}>
+                  Write a Customer Review
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                  <span style={{ fontSize: '0.82rem', color: '#64748b' }}>Your Rating:</span>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={20}
+                      fill={star <= reviewRating ? '#f59e0b' : 'none'}
+                      color="#f59e0b"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setReviewRating(star)}
+                    />
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    placeholder="Share details of your experience with this item..."
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    style={{
+                      flex: 1,
+                      padding: '9px 14px',
+                      border: '1px solid #d1d5db',
+                      borderRadius: '2px',
+                      fontSize: '0.88rem',
+                      outline: 'none',
+                      backgroundColor: '#ffffff',
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="btn btn-primary btn-sm"
+                    style={{ borderRadius: '2px', fontWeight: 700 }}
+                  >
+                    <Send size={14} />
+                    <span>Submit</span>
+                  </button>
+                </div>
+              </form>
+
+              {/* Existing Reviews List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {product.reviews && product.reviews.length > 0 ? (
+                  product.reviews.map((rev, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        padding: '14px',
+                        borderBottom: '1px solid #f1f5f9',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                        <div className="rating-pill" style={{ fontSize: '0.72rem', padding: '2px 6px' }}>
+                          <span>{rev.rating}</span>
+                          <Star size={10} fill="#ffffff" color="#ffffff" />
+                        </div>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#212121' }}>
+                          {rev.name}
+                        </span>
+                        <span style={{ fontSize: '0.74rem', color: '#16a34a', fontWeight: 600 }}>
+                          ✓ Certified Buyer
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '0.86rem', color: '#4b5563', lineHeight: 1.5 }}>
+                        {rev.comment}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ fontSize: '0.85rem', color: '#878787', fontStyle: 'italic', padding: '10px 0' }}>
+                    Be the first customer to review this Nexus Assured product!
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 };
