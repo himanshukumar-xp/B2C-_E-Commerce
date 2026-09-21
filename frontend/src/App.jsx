@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import React, { useState, useEffect } from 'react';
+import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
@@ -14,8 +14,33 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrderSuccessPage from './pages/OrderSuccessPage';
 import ProfilePage from './pages/ProfilePage';
 import AddProductPage from './pages/AddProductPage';
+import './App.css';
 
 function MainApp() {
+  // Theme State (Dark / Light)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const savedTheme = localStorage.getItem('nexus_theme');
+      if (savedTheme) return savedTheme;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('nexus_theme', theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
   // Navigation State
   const [currentView, setCurrentView] = useState('home'); // 'home' | 'shop' | 'cart' | 'checkout' | 'profile' | 'add-product' | 'order-success'
   const [activeProductId, setActiveProductId] = useState(null);
@@ -31,6 +56,7 @@ function MainApp() {
   const handleViewProduct = (productId) => {
     setActiveProductId(productId);
     setCurrentView('product');
+    window.scrollTo(0, 0);
   };
 
   const handleSelectCategory = (cat) => {
@@ -57,7 +83,8 @@ function MainApp() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-root">
+      <div className="ambient-glow" />
       <Navbar
         currentView={currentView}
         setCurrentView={(view) => {
@@ -74,9 +101,11 @@ function MainApp() {
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
         onOpenAuth={() => setIsAuthOpen(true)}
+        theme={theme}
+        toggleTheme={toggleTheme}
       />
 
-      <main style={{ flex: 1 }}>
+      <main className="main-content">
         {currentView === 'home' && (
           <HomePage
             onNavigateShop={handleNavigateShop}
@@ -130,6 +159,7 @@ function MainApp() {
         {currentView === 'profile' && (
           <ProfilePage
             onOpenShop={() => setCurrentView('shop')}
+            onViewProduct={handleViewProduct}
           />
         )}
 

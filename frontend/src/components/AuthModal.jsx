@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock, Mail, User, ShieldCheck, ArrowRight } from 'lucide-react';
+import { X, Lock, Mail, User, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -47,7 +47,7 @@ const AuthModal = ({ isOpen, onClose }) => {
         formData.role
       );
       if (res.success) {
-        addToast(`Welcome to Nexus, ${res.user.name}!`, 'success');
+        addToast(`Welcome to Nexus Luxe, ${res.user.name}!`, 'success');
         onClose();
       } else {
         setErrorMessage(res.message);
@@ -68,28 +68,14 @@ const AuthModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.65)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 5000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-      }}
-      onClick={onClose}
-    >
+    <div className="modal-overlay" onClick={onClose}>
       <div
+        className="glass-card animate-fade-in"
         style={{
           width: '100%',
-          maxWidth: '440px',
-          backgroundColor: '#ffffff',
-          borderRadius: '4px',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.25)',
-          padding: '28px',
+          maxWidth: '460px',
+          borderRadius: 'var(--radius-xl)',
+          padding: '32px',
           position: 'relative',
         }}
         onClick={(e) => e.stopPropagation()}
@@ -99,124 +85,105 @@ const AuthModal = ({ isOpen, onClose }) => {
           onClick={onClose}
           style={{
             position: 'absolute',
-            top: '16px',
-            right: '16px',
+            top: '20px',
+            right: '20px',
             background: 'none',
             border: 'none',
-            borderRadius: '50%',
-            width: '32px',
-            height: '32px',
-            color: '#64748b',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            color: 'var(--text-dim)',
             cursor: 'pointer',
           }}
         >
           <X size={20} />
         </button>
 
-        {/* Header Tabs */}
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#212121', marginBottom: '6px' }}>
-            {mode === 'login' ? 'Sign In to Nexus' : 'Create an Account'}
-          </h2>
-          <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
-            {mode === 'login'
-              ? 'Access your orders, saved cart, and wishlist'
-              : 'Join thousands of shoppers and sellers today'}
-          </p>
-
+        {/* Brand Header */}
+        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
           <div
             style={{
+              width: '46px',
+              height: '46px',
+              borderRadius: '12px',
+              background: 'var(--primary-gradient)',
               display: 'flex',
-              backgroundColor: '#f1f5f9',
-              borderRadius: '4px',
-              padding: '3px',
-              marginTop: '14px',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 12px',
+              boxShadow: '0 6px 20px rgba(99, 102, 241, 0.4)',
             }}
           >
-            <button
-              onClick={() => { setMode('login'); setErrorMessage(''); }}
-              style={{
-                flex: 1,
-                padding: '7px',
-                borderRadius: '3px',
-                border: 'none',
-                backgroundColor: mode === 'login' ? '#2874f0' : 'transparent',
-                color: mode === 'login' ? '#ffffff' : '#64748b',
-                fontWeight: 700,
-                fontSize: '0.86rem',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={() => { setMode('register'); setErrorMessage(''); }}
-              style={{
-                flex: 1,
-                padding: '7px',
-                borderRadius: '3px',
-                border: 'none',
-                backgroundColor: mode === 'register' ? '#2874f0' : 'transparent',
-                color: mode === 'register' ? '#ffffff' : '#64748b',
-                fontWeight: 700,
-                fontSize: '0.86rem',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              Register
-            </button>
+            <Sparkles size={24} color="#ffffff" />
           </div>
+          <h2 style={{ fontSize: '1.45rem', fontWeight: 800 }}>
+            {mode === 'login' ? 'Welcome to Nexus Luxe' : 'Create Your VIP Account'}
+          </h2>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-body)', marginTop: '4px' }}>
+            {mode === 'login' ? 'Access personalized drops, SuperCoins and order status' : 'Join thousands of technology connoisseurs today'}
+          </p>
         </div>
 
-        {/* Quick Demo Login Bar */}
+        {/* Tab Switcher */}
         <div
+          className="glass-panel"
           style={{
-            backgroundColor: '#eff6ff',
-            border: '1px dashed #bfdbfe',
-            borderRadius: '4px',
-            padding: '10px 12px',
-            marginBottom: '16px',
+            display: 'flex',
+            padding: '4px',
+            borderRadius: 'var(--radius-full)',
+            marginBottom: '20px',
+            gap: '4px',
           }}
         >
-          <div style={{ fontSize: '0.74rem', color: '#2874f0', fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <ShieldCheck size={14} />
-            ONE-CLICK TEST LOGINS:
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('alex@nexus.com', 'alexpassword123', 'Demo Customer')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.76rem', padding: '5px 8px', justifyContent: 'center', borderRadius: '2px' }}
-            >
-              👤 Customer Demo
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('admin@nexus.com', 'adminpassword123', 'Nexus Admin')}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.76rem', padding: '5px 8px', justifyContent: 'center', borderRadius: '2px' }}
-            >
-              👑 Admin Demo
-            </button>
-          </div>
+          <button
+            onClick={() => {
+              setMode('login');
+              setErrorMessage('');
+            }}
+            style={{
+              flex: 1,
+              padding: '8px',
+              borderRadius: 'var(--radius-full)',
+              border: 'none',
+              backgroundColor: mode === 'login' ? 'var(--primary)' : 'transparent',
+              color: mode === 'login' ? '#ffffff' : 'var(--text-body)',
+              fontWeight: mode === 'login' ? 700 : 500,
+              fontSize: '0.86rem',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+          >
+            Sign In
+          </button>
+          <button
+            onClick={() => {
+              setMode('register');
+              setErrorMessage('');
+            }}
+            style={{
+              flex: 1,
+              padding: '8px',
+              borderRadius: 'var(--radius-full)',
+              border: 'none',
+              backgroundColor: mode === 'register' ? 'var(--primary)' : 'transparent',
+              color: mode === 'register' ? '#ffffff' : 'var(--text-body)',
+              fontWeight: mode === 'register' ? 700 : 500,
+              fontSize: '0.86rem',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+          >
+            Create Account
+          </button>
         </div>
 
         {errorMessage && (
           <div
             style={{
-              padding: '8px 12px',
-              borderRadius: '4px',
-              backgroundColor: '#fff1f2',
-              border: '1px solid #fecdd3',
-              color: '#e11d48',
-              fontSize: '0.82rem',
-              marginBottom: '14px',
+              backgroundColor: 'rgba(244, 63, 94, 0.12)',
+              border: '1px solid rgba(244, 63, 94, 0.3)',
+              color: 'var(--accent-rose)',
+              borderRadius: 'var(--radius-md)',
+              padding: '10px 14px',
+              fontSize: '0.84rem',
+              marginBottom: '16px',
             }}
           >
             {errorMessage}
@@ -229,17 +196,17 @@ const AuthModal = ({ isOpen, onClose }) => {
             <div className="form-group">
               <label className="form-label">Full Name</label>
               <div style={{ position: 'relative' }}>
-                <User size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '11px' }} />
                 <input
                   type="text"
                   name="name"
-                  required
-                  placeholder="e.g. Jordan Miller"
                   value={formData.name}
                   onChange={handleChange}
+                  placeholder="e.g. Alex Johnson"
                   className="form-control"
                   style={{ paddingLeft: '38px' }}
+                  required
                 />
+                <User size={16} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
               </div>
             </div>
           )}
@@ -247,62 +214,71 @@ const AuthModal = ({ isOpen, onClose }) => {
           <div className="form-group">
             <label className="form-label">Email Address</label>
             <div style={{ position: 'relative' }}>
-              <Mail size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '11px' }} />
               <input
                 type="email"
                 name="email"
-                required
-                placeholder="you@example.com"
                 value={formData.email}
                 onChange={handleChange}
+                placeholder="you@domain.com"
                 className="form-control"
                 style={{ paddingLeft: '38px' }}
+                required
               />
+              <Mail size={16} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
             </div>
           </div>
 
-          <div className="form-group">
+          <div className="form-group" style={{ marginBottom: '22px' }}>
             <label className="form-label">Password</label>
             <div style={{ position: 'relative' }}>
-              <Lock size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '11px' }} />
               <input
                 type="password"
                 name="password"
-                required
-                placeholder="••••••••"
                 value={formData.password}
                 onChange={handleChange}
+                placeholder="••••••••"
                 className="form-control"
                 style={{ paddingLeft: '38px' }}
+                required
               />
+              <Lock size={16} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
             </div>
           </div>
-
-          {mode === 'register' && (
-            <div className="form-group">
-              <label className="form-label">Account Type</label>
-              <select
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                className="form-control"
-              >
-                <option value="customer">Shopper / Customer</option>
-                <option value="admin">Merchant / Admin</option>
-              </select>
-            </div>
-          )}
 
           <button
             type="submit"
             disabled={loading}
-            className="btn btn-buy-now btn-lg"
-            style={{ width: '100%', marginTop: '12px', borderRadius: '2px', fontWeight: 800 }}
+            className="btn btn-primary btn-lg"
+            style={{ width: '100%', borderRadius: 'var(--radius-full)', fontWeight: 800 }}
           >
-            <span>{loading ? 'Authenticating...' : mode === 'login' ? 'CONTINUE' : 'CREATE ACCOUNT'}</span>
-            <ArrowRight size={16} />
+            {loading ? 'Processing...' : mode === 'login' ? 'Sign In to Account' : 'Complete Registration'}
           </button>
         </form>
+
+        {/* Demo Fast Login Buttons */}
+        <div style={{ marginTop: '24px', borderTop: '1px solid var(--border-subtle)', paddingTop: '18px' }}>
+          <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-dim)', textAlign: 'center', textTransform: 'uppercase', marginBottom: '10px' }}>
+            Instant Demo Sign-In
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => handleQuickDemo('demo@nexus.com', 'password123', 'Demo Customer')}
+              className="btn btn-secondary btn-sm"
+              style={{ borderRadius: 'var(--radius-md)', fontSize: '0.8rem' }}
+            >
+              Customer Demo
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickDemo('admin@nexus.com', 'admin123', 'Nexus Admin')}
+              className="btn btn-secondary btn-sm"
+              style={{ borderRadius: 'var(--radius-md)', fontSize: '0.8rem' }}
+            >
+              Admin Demo
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

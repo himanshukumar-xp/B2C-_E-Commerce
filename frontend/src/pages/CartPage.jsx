@@ -19,6 +19,8 @@ import {
   HelpCircle,
   ShieldCheck,
   Bookmark,
+  Coins,
+  Sparkles,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -92,10 +94,6 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
     }
   };
 
-  const activeOrders = recentOrders.filter(
-    (o) => o.status !== 'Delivered' && o.status !== 'Cancelled'
-  );
-
   const handleOrderCancelledCallback = (updatedOrder) => {
     setRecentOrders((prev) =>
       prev.map((o) => (o._id === updatedOrder._id ? updatedOrder : o))
@@ -103,56 +101,69 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
     setActiveTab('cancellations');
   };
 
+  // Free shipping threshold calculation ($50)
+  const freeShippingThreshold = 50;
+  const amountToFreeShipping = Math.max(0, freeShippingThreshold - itemsPrice);
+  const shippingProgress = Math.min(100, (itemsPrice / freeShippingThreshold) * 100);
+
   return (
-    <div style={{ backgroundColor: '#f1f2f4', minHeight: '85vh', padding: '16px 0 40px' }}>
+    <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
       <div className="container">
-        {/* View Switcher: Cart vs Order Cancellations */}
+        {/* Navigation Tabs (Cart vs Cancellations) */}
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: '16px',
+            marginBottom: '24px',
             flexWrap: 'wrap',
             gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div
+            className="glass-panel"
+            style={{
+              display: 'flex',
+              padding: '4px',
+              borderRadius: 'var(--radius-full)',
+              gap: '4px',
+            }}
+          >
             <button
               onClick={() => setActiveTab('cart')}
               style={{
                 padding: '8px 20px',
-                borderRadius: '4px',
+                borderRadius: 'var(--radius-full)',
                 border: 'none',
-                backgroundColor: activeTab === 'cart' ? '#2874f0' : '#ffffff',
-                color: activeTab === 'cart' ? '#ffffff' : '#212121',
-                fontWeight: 700,
+                backgroundColor: activeTab === 'cart' ? 'var(--primary)' : 'transparent',
+                color: activeTab === 'cart' ? '#ffffff' : 'var(--text-body)',
+                fontWeight: activeTab === 'cart' ? 700 : 500,
                 fontSize: '0.88rem',
                 cursor: 'pointer',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+                transition: 'all 0.2s',
               }}
             >
-              My Cart ({itemsCount})
+              Shopping Bag ({itemsCount})
             </button>
             <button
               onClick={() => setActiveTab('cancellations')}
               style={{
                 padding: '8px 20px',
-                borderRadius: '4px',
+                borderRadius: 'var(--radius-full)',
                 border: 'none',
-                backgroundColor: activeTab === 'cancellations' ? '#2874f0' : '#ffffff',
-                color: activeTab === 'cancellations' ? '#ffffff' : '#212121',
-                fontWeight: 700,
+                backgroundColor: activeTab === 'cancellations' ? 'var(--primary)' : 'transparent',
+                color: activeTab === 'cancellations' ? '#ffffff' : 'var(--text-body)',
+                fontWeight: activeTab === 'cancellations' ? 700 : 500,
                 fontSize: '0.88rem',
                 cursor: 'pointer',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
+                transition: 'all 0.2s',
               }}
             >
               <RotateCcw size={14} />
-              <span>Cancellations & Orders ({recentOrders.length})</span>
+              <span>Orders &amp; Returns ({recentOrders.length})</span>
             </button>
           </div>
         </div>
@@ -162,15 +173,13 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
           <>
             {cartItems.length === 0 && savedForLater.length === 0 ? (
               <div
+                className="glass-card"
                 style={{
-                  backgroundColor: '#ffffff',
-                  maxWidth: '600px',
+                  maxWidth: '560px',
                   margin: '40px auto',
                   padding: '50px 32px',
-                  borderRadius: '4px',
+                  borderRadius: 'var(--radius-xl)',
                   textAlign: 'center',
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-                  border: '1px solid #e5e7eb',
                 }}
               >
                 <div
@@ -178,93 +187,99 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                     width: '80px',
                     height: '80px',
                     borderRadius: '50%',
-                    backgroundColor: '#eff6ff',
+                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     margin: '0 auto 20px',
+                    color: 'var(--primary)',
                   }}
                 >
-                  <ShoppingBag size={40} color="#2874f0" />
+                  <ShoppingBag size={40} />
                 </div>
-                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#212121', marginBottom: '8px' }}>
-                  Your Cart is Empty!
+                <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '8px' }}>
+                  Your Shopping Bag is Empty
                 </h2>
-                <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '24px' }}>
-                  Explore top deals on ANC headphones, smartwatches, and electronics.
+                <p style={{ color: 'var(--text-body)', fontSize: '0.94rem', marginBottom: '24px' }}>
+                  Explore trending drops in titanium audio, mechanical esports gear, and health wearables.
                 </p>
                 <button
                   onClick={onContinueShopping}
                   className="btn btn-primary btn-lg"
-                  style={{ borderRadius: '2px', fontWeight: 700 }}
+                  style={{ borderRadius: 'var(--radius-full)' }}
                 >
-                  Shop Now
+                  Start Shopping
                 </button>
               </div>
             ) : (
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '1fr 360px',
-                  gap: '16px',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                  gap: '28px',
                   alignItems: 'start',
                 }}
               >
-                {/* Left Column: Delivery Address + Items List + Saved for Later */}
-                <div>
-                  {/* Delivery Address Preview Bar */}
+                {/* Left Column: Free Shipping Bar + Delivery Address + Cart Items */}
+                <div style={{ flex: '1 1 600px' }}>
+                  {/* Free Shipping Progress Card */}
                   <div
+                    className="glass-panel"
                     style={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e5e7eb',
-                      borderRadius: '4px',
-                      padding: '14px 20px',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '12px',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                      padding: '16px 20px',
+                      borderRadius: 'var(--radius-lg)',
+                      marginBottom: '18px',
+                      background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%)',
+                      border: '1px solid rgba(16, 185, 129, 0.25)',
                     }}
                   >
-                    <div>
-                      <div style={{ fontSize: '0.82rem', color: '#878787' }}>
-                        Deliver to:
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.86rem', fontWeight: 700 }}>
+                        <Truck size={18} color="var(--accent-emerald)" />
+                        {amountToFreeShipping === 0 ? (
+                          <span style={{ color: 'var(--accent-emerald)' }}>You've unlocked FREE Worldwide Express Shipping!</span>
+                        ) : (
+                          <span>Add ${amountToFreeShipping.toFixed(2)} more to unlock FREE Express Delivery!</span>
+                        )}
                       </div>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#212121' }}>
-                        {user?.name || 'Alex Johnson'}, {user?.address?.postalCode || '98101'}
-                      </div>
-                      <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                        {user?.address?.street || '100 Market Street, Suite 400'}
-                      </div>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
+                        {Math.round(shippingProgress)}%
+                      </span>
                     </div>
 
-                    <button
-                      onClick={onNavigateCheckout}
+                    {/* Progress Track */}
+                    <div
                       style={{
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #2874f0',
-                        color: '#2874f0',
-                        fontWeight: 700,
-                        fontSize: '0.84rem',
-                        padding: '6px 14px',
-                        borderRadius: '2px',
-                        cursor: 'pointer',
+                        height: '6px',
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderRadius: 'var(--radius-full)',
+                        overflow: 'hidden',
                       }}
                     >
-                      Change
-                    </button>
+                      <div
+                        style={{
+                          height: '100%',
+                          width: `${shippingProgress}%`,
+                          background: 'linear-gradient(90deg, #10b981 0%, #6366f1 100%)',
+                          transition: 'width 0.4s ease',
+                        }}
+                      />
+                    </div>
                   </div>
 
                   {/* Cart Items List */}
                   <div
+                    className="glass-panel"
                     style={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e5e7eb',
-                      borderRadius: '4px',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                      marginBottom: '16px',
+                      borderRadius: 'var(--radius-xl)',
+                      overflow: 'hidden',
+                      marginBottom: '24px',
                     }}
                   >
+                    <div style={{ padding: '16px 22px', borderBottom: '1px solid var(--border-subtle)', fontWeight: 700, fontSize: '0.96rem' }}>
+                      Items In Bag ({cartItems.length})
+                    </div>
+
                     {cartItems.map((item, index) => {
                       const discountPercent =
                         item.originalPrice && item.originalPrice > item.price
@@ -275,123 +290,122 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                         <div
                           key={item.product}
                           style={{
-                            padding: '20px',
-                            borderBottom: index < cartItems.length - 1 ? '1px solid #f1f5f9' : 'none',
+                            padding: '20px 22px',
+                            borderBottom: index < cartItems.length - 1 ? '1px solid var(--border-subtle)' : 'none',
                             display: 'grid',
-                            gridTemplateColumns: '100px 1fr 180px',
+                            gridTemplateColumns: '90px 1fr auto',
                             gap: '20px',
-                            alignItems: 'start',
+                            alignItems: 'center',
                           }}
                         >
-                          {/* Image & Stepper */}
-                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
+                          {/* Image & Quantity */}
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
                             <img
                               src={item.image}
                               alt={item.title}
-                              style={{ width: '80px', height: '80px', objectFit: 'contain' }}
+                              style={{
+                                width: '74px',
+                                height: '74px',
+                                objectFit: 'contain',
+                                borderRadius: '8px',
+                                backgroundColor: 'var(--bg-subtle)',
+                                padding: '6px',
+                              }}
                             />
-
-                            {/* Quantity Stepper (Flipkart Style) */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {/* Stepper */}
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                border: '1px solid var(--border-subtle)',
+                                borderRadius: 'var(--radius-sm)',
+                                backgroundColor: 'var(--bg-surface)',
+                              }}
+                            >
                               <button
                                 onClick={() => updateQty(item.product, item.qty - 1)}
                                 style={{
-                                  width: '28px',
-                                  height: '28px',
-                                  borderRadius: '50%',
-                                  border: '1px solid #c2c2c2',
-                                  backgroundColor: '#ffffff',
+                                  width: '24px',
+                                  height: '24px',
+                                  border: 'none',
+                                  background: 'none',
                                   cursor: 'pointer',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  fontWeight: 700,
+                                  color: 'var(--text-main)',
                                 }}
                               >
-                                -
+                                <Minus size={12} />
                               </button>
-                              <span
-                                style={{
-                                  width: '36px',
-                                  height: '26px',
-                                  border: '1px solid #c2c2c2',
-                                  borderRadius: '2px',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: '0.85rem',
-                                  fontWeight: 700,
-                                }}
-                              >
+                              <span style={{ width: '28px', textAlign: 'center', fontSize: '0.82rem', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
                                 {item.qty}
                               </span>
                               <button
                                 onClick={() => updateQty(item.product, item.qty + 1)}
                                 style={{
-                                  width: '28px',
-                                  height: '28px',
-                                  borderRadius: '50%',
-                                  border: '1px solid #c2c2c2',
-                                  backgroundColor: '#ffffff',
+                                  width: '24px',
+                                  height: '24px',
+                                  border: 'none',
+                                  background: 'none',
                                   cursor: 'pointer',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  fontWeight: 700,
+                                  color: 'var(--text-main)',
                                 }}
                               >
-                                +
+                                <Plus size={12} />
                               </button>
                             </div>
                           </div>
 
                           {/* Product Details */}
                           <div>
-                            <h3 style={{ fontSize: '0.96rem', fontWeight: 600, color: '#212121', marginBottom: '4px' }}>
+                            <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>
                               {item.title}
                             </h3>
-                            <div style={{ fontSize: '0.78rem', color: '#878787', marginBottom: '8px' }}>
-                              Seller: Official Nexus Retail
-                              <span className="assured-badge" style={{ marginLeft: '8px', fontSize: '0.65rem' }}>
-                                Assured
-                              </span>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginBottom: '8px' }}>
+                              Category: {item.category || 'Luxury Tech'}
                             </div>
 
-                            {/* Pricing */}
-                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', marginBottom: '14px' }}>
-                              <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#212121' }}>
+                            {/* Price */}
+                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '12px' }}>
+                              <span style={{ fontSize: '1.2rem', fontWeight: 800, fontFamily: 'var(--font-heading)', color: 'var(--text-main)' }}>
                                 ${(item.price * item.qty).toFixed(2)}
                               </span>
                               {item.originalPrice > item.price && (
                                 <>
-                                  <span style={{ fontSize: '0.85rem', color: '#878787', textDecoration: 'line-through' }}>
+                                  <span style={{ fontSize: '0.84rem', color: 'var(--text-dim)', textDecoration: 'line-through' }}>
                                     ${(item.originalPrice * item.qty).toFixed(2)}
                                   </span>
                                   {discountPercent && (
-                                    <span style={{ fontSize: '0.85rem', color: '#388e3c', fontWeight: 700 }}>
-                                      {discountPercent}% Off
+                                    <span style={{ fontSize: '0.76rem', color: 'var(--accent-rose)', fontWeight: 800 }}>
+                                      {discountPercent}% OFF
                                     </span>
                                   )}
                                 </>
                               )}
                             </div>
 
-                            {/* Action Links */}
-                            <div style={{ display: 'flex', gap: '20px' }}>
+                            {/* Action Buttons */}
+                            <div style={{ display: 'flex', gap: '14px' }}>
                               <button
                                 onClick={() => saveForLater(item.product)}
                                 style={{
                                   background: 'none',
                                   border: 'none',
-                                  color: '#212121',
-                                  fontWeight: 700,
-                                  fontSize: '0.85rem',
+                                  color: 'var(--text-muted)',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
                                   cursor: 'pointer',
+                                  padding: 0,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
                                 }}
-                                onMouseEnter={(e) => e.currentTarget.style.color = '#2874f0'}
-                                onMouseLeave={(e) => e.currentTarget.style.color = '#212121'}
                               >
-                                SAVE FOR LATER
+                                <Bookmark size={13} /> Save for Later
                               </button>
 
                               <button
@@ -399,344 +413,214 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                                 style={{
                                   background: 'none',
                                   border: 'none',
-                                  color: '#212121',
-                                  fontWeight: 700,
-                                  fontSize: '0.85rem',
+                                  color: 'var(--accent-rose)',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 600,
                                   cursor: 'pointer',
+                                  padding: 0,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
                                 }}
-                                onMouseEnter={(e) => e.currentTarget.style.color = '#e11d48'}
-                                onMouseLeave={(e) => e.currentTarget.style.color = '#212121'}
                               >
-                                REMOVE
+                                <Trash2 size={13} /> Remove
                               </button>
                             </div>
-                          </div>
-
-                          {/* Delivery Estimate */}
-                          <div style={{ textAlign: 'right', fontSize: '0.82rem', color: '#212121' }}>
-                            <div>Delivery by <strong>Tomorrow</strong></div>
-                            <div style={{ color: '#388e3c', fontWeight: 600 }}>Free Delivery</div>
                           </div>
                         </div>
                       );
                     })}
-
-                    {/* Place Order CTA Row */}
-                    <div
-                      style={{
-                        padding: '16px 24px',
-                        display: 'flex',
-                        justifyContent: 'flex-end',
-                        borderTop: '1px solid #f1f5f9',
-                        boxShadow: '0 -2px 10px rgba(0,0,0,0.04)',
-                        backgroundColor: '#ffffff',
-                      }}
-                    >
-                      <button
-                        onClick={onNavigateCheckout}
-                        disabled={cartItems.length === 0}
-                        className="btn btn-buy-now btn-lg"
-                        style={{
-                          borderRadius: '2px',
-                          padding: '12px 36px',
-                          fontWeight: 800,
-                        }}
-                      >
-                        PLACE ORDER
-                      </button>
-                    </div>
                   </div>
 
-                  {/* Flipkart Saved for Later Section */}
+                  {/* Saved for Later Section */}
                   {savedForLater.length > 0 && (
-                    <div
-                      style={{
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '4px',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                        marginBottom: '20px',
-                      }}
-                    >
-                      <div
-                        style={{
-                          padding: '14px 20px',
-                          borderBottom: '1px solid #f1f5f9',
-                          fontWeight: 700,
-                          fontSize: '0.98rem',
-                          color: '#212121',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                        }}
-                      >
-                        <Bookmark size={16} color="#2874f0" />
-                        <span>Saved For Later ({savedForLater.length})</span>
-                      </div>
-
-                      {savedForLater.map((item, index) => (
-                        <div
-                          key={item.product}
-                          style={{
-                            padding: '18px 20px',
-                            borderBottom: index < savedForLater.length - 1 ? '1px solid #f1f5f9' : 'none',
-                            display: 'grid',
-                            gridTemplateColumns: '80px 1fr 140px',
-                            gap: '16px',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <img
-                            src={item.image}
-                            alt=""
-                            style={{ width: '70px', height: '70px', objectFit: 'contain' }}
-                          />
-
-                          <div>
-                            <div style={{ fontSize: '0.92rem', fontWeight: 600, color: '#212121', marginBottom: '4px' }}>
-                              {item.title}
+                    <div className="glass-panel" style={{ borderRadius: 'var(--radius-xl)', overflow: 'hidden', padding: '20px 22px' }}>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '16px' }}>
+                        Saved For Later ({savedForLater.length})
+                      </h3>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                        {savedForLater.map((item) => (
+                          <div
+                            key={item.product}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              borderBottom: '1px solid var(--border-subtle)',
+                              paddingBottom: '12px',
+                              gap: '12px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                              <img
+                                src={item.image}
+                                alt={item.title}
+                                style={{ width: '50px', height: '50px', objectFit: 'contain', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)' }}
+                              />
+                              <div>
+                                <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>{item.title}</div>
+                                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--primary)' }}>${item.price?.toFixed(2)}</div>
+                              </div>
                             </div>
-                            <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#212121', marginBottom: '8px' }}>
-                              ${item.price.toFixed(2)}
-                            </div>
-                            <div style={{ display: 'flex', gap: '16px' }}>
-                              <button
-                                onClick={() => moveToCart(item.product)}
-                                style={{
-                                  background: 'none',
-                                  border: 'none',
-                                  color: '#2874f0',
-                                  fontWeight: 700,
-                                  fontSize: '0.85rem',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                MOVE TO CART
+                            <div style={{ display: 'flex', gap: '10px' }}>
+                              <button onClick={() => moveToCart(item.product)} className="btn btn-secondary btn-sm">
+                                Move to Bag
                               </button>
-                              <button
-                                onClick={() => removeFromSaved(item.product)}
-                                style={{
-                                  background: 'none',
-                                  border: 'none',
-                                  color: '#e11d48',
-                                  fontWeight: 700,
-                                  fontSize: '0.85rem',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                REMOVE
+                              <button onClick={() => removeFromSaved(item.product)} className="btn btn-ghost btn-sm" style={{ color: 'var(--accent-rose)' }}>
+                                Remove
                               </button>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {/* Right Column: Sticky Price Details Card (Flipkart Style) */}
-                <div style={{ position: 'sticky', top: '130px' }}>
-                  {/* Coupon Code Box */}
+                {/* Right Column: Sticky Order Summary & Checkout */}
+                <div style={{ position: 'sticky', top: '120px' }}>
                   <div
+                    className="glass-panel"
                     style={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e5e7eb',
-                      borderRadius: '4px',
-                      padding: '14px 18px',
-                      marginBottom: '12px',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                      padding: '24px',
+                      borderRadius: 'var(--radius-xl)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '18px',
                     }}
                   >
-                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#212121', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Tag size={15} color="#2874f0" />
-                      <span>Apply Coupon Code</span>
-                    </div>
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+                      Order Summary
+                    </h3>
 
-                    {coupon ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          backgroundColor: '#f0fdf4',
-                          border: '1px dashed #16a34a',
-                          padding: '8px 12px',
-                          borderRadius: '4px',
-                        }}
-                      >
-                        <div>
-                          <span style={{ fontWeight: 800, color: '#16a34a', fontSize: '0.88rem' }}>{coupon.code}</span>
-                          <span style={{ fontSize: '0.76rem', color: '#15803d', display: 'block' }}>20% discount applied</span>
-                        </div>
-                        <button
-                          onClick={removeCoupon}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: '#e11d48',
-                            fontSize: '0.78rem',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          REMOVE
-                        </button>
+                    {/* Promo Code Input */}
+                    <div>
+                      <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-dim)', marginBottom: '6px' }}>
+                        Promo / Gift Code
                       </div>
-                    ) : (
-                      <form onSubmit={handleApplyCoupon} style={{ display: 'flex', gap: '6px' }}>
-                        <input
-                          type="text"
-                          placeholder="Enter coupon code (SAVE20)"
-                          value={couponInput}
-                          onChange={(e) => setCouponInput(e.target.value)}
+                      {coupon ? (
+                        <div
                           style={{
-                            flex: 1,
-                            padding: '7px 10px',
-                            border: '1px solid #d1d5db',
-                            borderRadius: '2px',
-                            fontSize: '0.84rem',
-                            outline: 'none',
-                          }}
-                        />
-                        <button
-                          type="submit"
-                          style={{
-                            backgroundColor: '#2874f0',
-                            color: '#ffffff',
-                            border: 'none',
-                            fontWeight: 700,
-                            fontSize: '0.82rem',
-                            padding: '0 14px',
-                            borderRadius: '2px',
-                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            border: '1px solid rgba(16, 185, 129, 0.3)',
+                            padding: '8px 12px',
+                            borderRadius: 'var(--radius-md)',
                           }}
                         >
-                          APPLY
-                        </button>
-                      </form>
-                    )}
-                  </div>
-
-                  {/* Price Breakdown Card */}
-                  <div
-                    style={{
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e5e7eb',
-                      borderRadius: '4px',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        padding: '14px 20px',
-                        borderBottom: '1px solid #f1f5f9',
-                        fontSize: '0.82rem',
-                        fontWeight: 800,
-                        color: '#878787',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.04em',
-                      }}
-                    >
-                      PRICE DETAILS
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-emerald)', fontWeight: 700, fontSize: '0.86rem' }}>
+                            <Tag size={15} />
+                            <span>{coupon.code} (20% OFF Applied)</span>
+                          </div>
+                          <button
+                            onClick={removeCoupon}
+                            style={{ background: 'none', border: 'none', color: 'var(--accent-rose)', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 700 }}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleApplyCoupon} style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            type="text"
+                            placeholder="Enter 'SAVE20'"
+                            value={couponInput}
+                            onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                            className="form-control"
+                            style={{ textTransform: 'uppercase', fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}
+                          />
+                          <button type="submit" className="btn btn-secondary btn-sm" style={{ padding: '0 16px' }}>
+                            Apply
+                          </button>
+                        </form>
+                      )}
                     </div>
 
-                    <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#212121' }}>
-                        <span>Price ({itemsCount} items)</span>
-                        <span>${totalMrp > 0 ? totalMrp.toFixed(2) : itemsPrice.toFixed(2)}</span>
+                    {/* Breakdown */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.88rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-body)' }}>
+                        <span>Bag Total MRP</span>
+                        <span style={{ fontFamily: 'var(--font-mono)' }}>${totalMrp.toFixed(2)}</span>
                       </div>
 
                       {catalogDiscount > 0 && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#212121' }}>
-                          <span>Discount</span>
-                          <span style={{ color: '#388e3c', fontWeight: 600 }}>- ${catalogDiscount.toFixed(2)}</span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--accent-emerald)' }}>
+                          <span>Catalog Savings</span>
+                          <span style={{ fontFamily: 'var(--font-mono)' }}>-${catalogDiscount.toFixed(2)}</span>
                         </div>
                       )}
 
                       {discountAmount > 0 && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#212121' }}>
-                          <span>Coupons for you</span>
-                          <span style={{ color: '#388e3c', fontWeight: 600 }}>- ${discountAmount.toFixed(2)}</span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--accent-emerald)' }}>
+                          <span>Coupon Discount</span>
+                          <span style={{ fontFamily: 'var(--font-mono)' }}>-${discountAmount.toFixed(2)}</span>
                         </div>
                       )}
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#212121' }}>
-                        <span>Delivery Charges</span>
-                        <span style={{ color: '#388e3c', fontWeight: 600 }}>
-                          {shippingPrice === 0 ? 'FREE' : `$${shippingPrice.toFixed(2)}`}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-body)' }}>
+                        <span>Estimated Shipping</span>
+                        <span style={{ fontFamily: 'var(--font-mono)' }}>
+                          {shippingPrice === 0 ? <strong style={{ color: 'var(--accent-emerald)' }}>FREE</strong> : `$${shippingPrice.toFixed(2)}`}
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#212121' }}>
-                        <span>Estimated Tax (8%)</span>
-                        <span>${taxPrice.toFixed(2)}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-body)' }}>
+                        <span>Sales Taxes</span>
+                        <span style={{ fontFamily: 'var(--font-mono)' }}>${taxPrice.toFixed(2)}</span>
                       </div>
 
                       <div
                         style={{
-                          borderTop: '1px dashed #e2e8f0',
+                          borderTop: '1px solid var(--border-subtle)',
                           paddingTop: '14px',
-                          marginTop: '4px',
                           display: 'flex',
                           justifyContent: 'space-between',
-                          fontSize: '1.15rem',
-                          fontWeight: 800,
-                          color: '#212121',
+                          alignItems: 'baseline',
                         }}
                       >
-                        <span>Total Amount</span>
-                        <span>${totalPrice.toFixed(2)}</span>
-                      </div>
-
-                      {/* Total Savings Callout (Flipkart Green) */}
-                      {totalSavings > 0 && (
-                        <div
-                          style={{
-                            color: '#388e3c',
-                            fontWeight: 700,
-                            fontSize: '0.86rem',
-                            borderTop: '1px solid #f1f5f9',
-                            paddingTop: '10px',
-                          }}
-                        >
-                          You will save ${totalSavings.toFixed(2)} on this order
-                        </div>
-                      )}
-
-                      {/* SuperCoins Reward Callout */}
-                      <div
-                        style={{
-                          backgroundColor: '#fffbeb',
-                          border: '1px solid #fde68a',
-                          borderRadius: '4px',
-                          padding: '8px 12px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          fontSize: '0.8rem',
-                          color: '#b45309',
-                          fontWeight: 700,
-                        }}
-                      >
-                        <span>✦</span>
-                        <span>Earn {earnedCoins} SuperCoins with this purchase!</span>
+                        <span style={{ fontSize: '1.05rem', fontWeight: 800 }}>Final Total</span>
+                        <span style={{ fontSize: '1.5rem', fontWeight: 900, fontFamily: 'var(--font-heading)', color: 'var(--primary)' }}>
+                          ${totalPrice.toFixed(2)}
+                        </span>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Flipkart Safe & Secure Guarantee Notice */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      padding: '16px 20px',
-                      fontSize: '0.8rem',
-                      color: '#878787',
-                    }}
-                  >
-                    <ShieldCheck size={28} color="#878787" />
-                    <span>Safe and Secure Payments. Easy returns. 100% Authentic products.</span>
+                    {/* SuperCoins Reward Box */}
+                    <div
+                      style={{
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        border: '1px solid rgba(245, 158, 11, 0.25)',
+                        padding: '10px 14px',
+                        borderRadius: 'var(--radius-md)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        fontSize: '0.82rem',
+                        color: '#f59e0b',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <Coins size={16} />
+                      <span>You will earn +{earnedCoins} SuperCoins on this order!</span>
+                    </div>
+
+                    {/* Checkout Button */}
+                    <button
+                      onClick={onNavigateCheckout}
+                      disabled={cartItems.length === 0}
+                      className="btn btn-primary btn-lg"
+                      style={{
+                        borderRadius: 'var(--radius-full)',
+                        width: '100%',
+                        fontWeight: 800,
+                        gap: '10px',
+                      }}
+                    >
+                      <span>Proceed to Checkout</span>
+                      <ArrowRight size={18} />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -744,134 +628,117 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
           </>
         )}
 
-        {/* Tab 2: Order Cancellations Management */}
+        {/* Tab 2: Orders, Tracking & Cancellation Hub */}
         {activeTab === 'cancellations' && (
-          <div
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '4px',
-              border: '1px solid #e5e7eb',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-              padding: '24px',
-            }}
-          >
-            <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#212121', marginBottom: '8px' }}>
-              Order Cancellation & History
+          <div className="glass-panel" style={{ padding: '28px', borderRadius: 'var(--radius-xl)' }}>
+            <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '20px' }}>
+              Your Orders &amp; Cancellation Hub
             </h2>
-            <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '24px' }}>
-              Review recent orders, verify status, and request cancellation for eligible unshipped orders.
-            </p>
 
             {loadingOrders ? (
-              <div className="skeleton" style={{ height: '240px' }} />
+              <div className="skeleton" style={{ height: '200px', borderRadius: 'var(--radius-lg)' }} />
             ) : recentOrders.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px 0', color: '#878787' }}>
-                <Package size={36} color="#94a3b8" style={{ marginBottom: '10px' }} />
-                <div>No orders placed yet.</div>
+              <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-dim)' }}>
+                <Package size={48} style={{ marginBottom: '12px' }} />
+                <p>No orders found yet. Place your first order to track or manage cancellations here.</p>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {recentOrders.map((order) => {
-                  const canCancel = order.status !== 'Delivered' && order.status !== 'Cancelled';
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                {recentOrders.map((ord) => (
+                  <div
+                    key={ord._id}
+                    className="glass-card"
+                    style={{
+                      padding: '20px',
+                      borderRadius: 'var(--radius-lg)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '14px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                      <div>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>Order ID: </span>
+                        <strong style={{ fontFamily: 'var(--font-mono)' }}>#{ord._id.slice(-8).toUpperCase()}</strong>
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginLeft: '12px' }}>
+                          Placed on {new Date(ord.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
 
-                  return (
-                    <div
-                      key={order._id}
-                      style={{
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '4px',
-                        padding: '16px 20px',
-                        backgroundColor: '#ffffff',
-                      }}
-                    >
-                      <div
+                      <span
+                        className="badge"
                         style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          borderBottom: '1px solid #f1f5f9',
-                          paddingBottom: '10px',
-                          marginBottom: '12px',
-                          flexWrap: 'wrap',
-                          gap: '10px',
+                          backgroundColor:
+                            ord.status === 'Cancelled'
+                              ? 'rgba(244, 63, 94, 0.15)'
+                              : ord.status === 'Delivered'
+                              ? 'rgba(16, 185, 129, 0.15)'
+                              : 'rgba(99, 102, 241, 0.15)',
+                          color:
+                            ord.status === 'Cancelled'
+                              ? 'var(--accent-rose)'
+                              : ord.status === 'Delivered'
+                              ? 'var(--accent-emerald)'
+                              : 'var(--primary)',
+                          fontSize: '0.78rem',
+                          padding: '4px 10px',
+                          borderRadius: 'var(--radius-full)',
                         }}
                       >
-                        <div>
-                          <span style={{ fontSize: '0.82rem', color: '#878787' }}>Order ID: </span>
-                          <strong style={{ color: '#212121' }}>#{order._id.slice(-8).toUpperCase()}</strong>
-                          <span style={{ margin: '0 8px', color: '#cbd5e1' }}>•</span>
-                          <span style={{ fontSize: '0.82rem', color: '#878787' }}>
-                            {new Date(order.createdAt).toLocaleDateString()}
-                          </span>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <span
-                            className={`badge ${
-                              order.status === 'Cancelled'
-                                ? 'badge-sale'
-                                : order.status === 'Delivered'
-                                ? 'badge-success'
-                                : 'badge-primary'
-                            }`}
-                          >
-                            {order.status}
-                          </span>
-
-                          {canCancel && (
-                            <button
-                              onClick={() => setSelectedOrderForCancel(order)}
-                              className="btn btn-danger btn-sm"
-                              style={{ borderRadius: '2px', fontWeight: 700 }}
-                            >
-                              <RotateCcw size={12} />
-                              <span>Cancel Order</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {order.orderItems.map((item, idx) => (
-                          <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem' }}>
-                            <span style={{ color: '#212121' }}>{item.qty} × {item.title}</span>
-                            <span style={{ fontWeight: 700, color: '#212121' }}>${(item.price * item.qty).toFixed(2)}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          borderTop: '1px solid #f1f5f9',
-                          marginTop: '12px',
-                          paddingTop: '10px',
-                          fontWeight: 800,
-                          fontSize: '0.95rem',
-                        }}
-                      >
-                        <span>Total Paid</span>
-                        <span style={{ color: '#2874f0' }}>${order.totalPrice.toFixed(2)}</span>
-                      </div>
+                        {ord.status}
+                      </span>
                     </div>
-                  );
-                })}
+
+                    {/* Order items preview */}
+                    <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', padding: '6px 0' }}>
+                      {ord.orderItems?.map((it, idx) => (
+                        <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '160px' }}>
+                          <img
+                            src={it.image}
+                            alt={it.title}
+                            style={{ width: '42px', height: '42px', objectFit: 'contain', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)' }}
+                          />
+                          <div style={{ fontSize: '0.82rem' }}>
+                            <div style={{ fontWeight: 600, maxWidth: '120px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {it.title}
+                            </div>
+                            <div style={{ color: 'var(--text-dim)' }}>Qty: {it.qty}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
+                      <span style={{ fontSize: '0.96rem', fontWeight: 800 }}>
+                        Total: ${ord.totalPrice?.toFixed(2)}
+                      </span>
+
+                      {ord.status !== 'Delivered' && ord.status !== 'Cancelled' && (
+                        <button
+                          onClick={() => setSelectedOrderForCancel(ord)}
+                          className="btn btn-danger btn-sm"
+                          style={{ borderRadius: 'var(--radius-full)' }}
+                        >
+                          Cancel Order
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
         )}
-
-        {/* Cancellation Modal */}
-        {selectedOrderForCancel && (
-          <OrderCancelModal
-            order={selectedOrderForCancel}
-            isOpen={Boolean(selectedOrderForCancel)}
-            onClose={() => setSelectedOrderForCancel(null)}
-            onCancelled={handleOrderCancelledCallback}
-          />
-        )}
       </div>
+
+      {/* Cancellation Modal */}
+      {selectedOrderForCancel && (
+        <OrderCancelModal
+          order={selectedOrderForCancel}
+          onClose={() => setSelectedOrderForCancel(null)}
+          onOrderCancelled={handleOrderCancelledCallback}
+        />
+      )}
     </div>
   );
 };

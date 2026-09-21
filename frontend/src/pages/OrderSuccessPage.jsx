@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Calendar,
   MapPin,
+  Sparkles,
 } from 'lucide-react';
 
 const OrderSuccessPage = ({ order, onTrackOrders, onContinueShopping }) => {
@@ -24,47 +25,55 @@ const OrderSuccessPage = ({ order, onTrackOrders, onContinueShopping }) => {
   });
 
   return (
-    <div style={{ backgroundColor: '#f1f2f4', minHeight: '85vh', padding: '40px 0 60px' }}>
+    <div className="animate-fade-in" style={{ padding: '40px 0 70px' }}>
       <div className="container" style={{ maxWidth: '780px' }}>
         {/* Celebration Header */}
-        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <div
             style={{
-              width: '72px',
-              height: '72px',
+              width: '76px',
+              height: '76px',
               borderRadius: '50%',
-              backgroundColor: '#f0fdf4',
-              border: '2px solid #16a34a',
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              border: '2px solid var(--accent-emerald)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
+              color: 'var(--accent-emerald)',
+              boxShadow: '0 0 25px rgba(16, 185, 129, 0.35)',
             }}
           >
-            <CheckCircle2 size={40} color="#16a34a" />
+            <CheckCircle2 size={44} />
           </div>
 
-          <span className="badge badge-success" style={{ marginBottom: '10px', fontSize: '0.8rem' }}>
+          <span
+            className="badge"
+            style={{
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              color: 'var(--accent-emerald)',
+              marginBottom: '10px',
+              padding: '4px 12px',
+            }}
+          >
             PAYMENT CONFIRMED
           </span>
 
-          <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#212121', marginBottom: '6px' }}>
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 900, marginBottom: '8px' }}>
             Thank You For Your Order!
           </h1>
-          <p style={{ fontSize: '0.95rem', color: '#64748b' }}>
-            Order <strong style={{ color: '#212121' }}>#{order._id.toUpperCase()}</strong> has been confirmed and is being processed.
+          <p style={{ fontSize: '0.98rem', color: 'var(--text-body)' }}>
+            Order <strong style={{ color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>#{order._id.toUpperCase()}</strong> is being prepped in our automated hub.
           </p>
         </div>
 
         {/* Invoice Receipt Box */}
         <div
+          className="glass-card"
           style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '4px',
-            border: '1px solid #e5e7eb',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-            padding: '28px',
-            marginBottom: '24px',
+            borderRadius: 'var(--radius-xl)',
+            padding: '32px',
+            marginBottom: '28px',
           }}
         >
           {/* Receipt Header */}
@@ -75,27 +84,27 @@ const OrderSuccessPage = ({ order, onTrackOrders, onContinueShopping }) => {
               alignItems: 'flex-start',
               flexWrap: 'wrap',
               gap: '16px',
-              paddingBottom: '16px',
-              borderBottom: '1px solid #f1f5f9',
-              marginBottom: '20px',
+              paddingBottom: '18px',
+              borderBottom: '1px solid var(--border-subtle)',
+              marginBottom: '24px',
             }}
           >
             <div>
-              <span style={{ fontSize: '0.75rem', color: '#878787', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>
                 TRANSACTION ID
               </span>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'monospace', color: '#2874f0' }}>
+              <div style={{ fontSize: '1rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--primary)' }}>
                 {order.paymentResult?.id || 'DEMO_TXN_SUCCESS'}
               </div>
-              <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '4px' }}>
-                Payment Method: <strong style={{ color: '#212121' }}>{order.paymentMethod}</strong> {order.paymentResult?.cardLast4 ? `(•••• ${order.paymentResult.cardLast4})` : ''}
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-body)', marginTop: '4px' }}>
+                Payment Method: <strong>{order.paymentMethod}</strong> {order.paymentResult?.cardLast4 ? `(•••• ${order.paymentResult.cardLast4})` : ''}
               </div>
             </div>
 
             <button
               onClick={handlePrint}
               className="btn btn-secondary btn-sm"
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '2px' }}
+              style={{ borderRadius: 'var(--radius-full)', gap: '6px' }}
             >
               <Printer size={14} />
               <span>Print Invoice</span>
@@ -108,29 +117,29 @@ const OrderSuccessPage = ({ order, onTrackOrders, onContinueShopping }) => {
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
               gap: '16px',
-              backgroundColor: '#f8fafc',
-              border: '1px solid #f1f5f9',
-              padding: '16px',
-              borderRadius: '4px',
+              backgroundColor: 'var(--bg-subtle)',
+              border: '1px solid var(--border-subtle)',
+              padding: '18px',
+              borderRadius: 'var(--radius-lg)',
               marginBottom: '24px',
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#878787', fontSize: '0.78rem', marginBottom: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-dim)', fontSize: '0.78rem', fontWeight: 700, marginBottom: '6px' }}>
                 <Calendar size={14} />
                 <span>ESTIMATED DELIVERY</span>
               </div>
-              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#16a34a' }}>
+              <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--accent-emerald)' }}>
                 {estimatedDelivery}
               </div>
             </div>
 
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#878787', fontSize: '0.78rem', marginBottom: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-dim)', fontSize: '0.78rem', fontWeight: 700, marginBottom: '6px' }}>
                 <MapPin size={14} />
-                <span>SHIPPING ADDRESS</span>
+                <span>SHIPPING DESTINATION</span>
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#212121', lineHeight: 1.4 }}>
+              <div style={{ fontSize: '0.86rem', color: 'var(--text-main)', lineHeight: 1.45 }}>
                 <strong>{order.shippingAddress?.fullName}</strong><br />
                 {order.shippingAddress?.address}, {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.postalCode}
               </div>
@@ -138,21 +147,34 @@ const OrderSuccessPage = ({ order, onTrackOrders, onContinueShopping }) => {
           </div>
 
           {/* Purchased Items List */}
-          <div style={{ marginBottom: '20px' }}>
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#212121', marginBottom: '12px' }}>
+          <div style={{ marginBottom: '24px' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 800, marginBottom: '14px' }}>
               Purchased Items ({order.orderItems?.length})
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {order.orderItems?.map((item, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f8fafc' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <img src={item.image} alt={item.title} style={{ width: '40px', height: '40px', objectFit: 'contain' }} />
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 0',
+                    borderBottom: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      style={{ width: '44px', height: '44px', objectFit: 'contain', borderRadius: '8px', backgroundColor: 'var(--bg-subtle)' }}
+                    />
                     <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#212121' }}>{item.title}</div>
-                      <div style={{ fontSize: '0.76rem', color: '#878787' }}>Qty: {item.qty}</div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-main)' }}>{item.title}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>Quantity: {item.qty}</div>
                     </div>
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#212121' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.94rem', fontFamily: 'var(--font-heading)' }}>
                     ${(item.price * item.qty).toFixed(2)}
                   </div>
                 </div>
@@ -161,21 +183,23 @@ const OrderSuccessPage = ({ order, onTrackOrders, onContinueShopping }) => {
           </div>
 
           {/* Total Row */}
-          <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#212121' }}>Total Amount Paid</span>
-            <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#2874f0' }}>${order.totalPrice?.toFixed(2)}</span>
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '1.1rem', fontWeight: 800 }}>Total Amount Paid</span>
+            <span style={{ fontSize: '1.6rem', fontWeight: 900, fontFamily: 'var(--font-heading)', color: 'var(--primary)' }}>
+              ${order.totalPrice?.toFixed(2)}
+            </span>
           </div>
         </div>
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <button onClick={onTrackOrders} className="btn btn-primary btn-lg" style={{ borderRadius: '2px', fontWeight: 700 }}>
-            <Package size={16} />
-            <span>Track In Orders</span>
+          <button onClick={onTrackOrders} className="btn btn-primary btn-lg" style={{ borderRadius: 'var(--radius-full)' }}>
+            <Package size={18} />
+            <span>Track Order Status</span>
           </button>
-          <button onClick={onContinueShopping} className="btn btn-secondary btn-lg" style={{ borderRadius: '2px', fontWeight: 700 }}>
+          <button onClick={onContinueShopping} className="btn btn-secondary btn-lg" style={{ borderRadius: 'var(--radius-full)' }}>
             <span>Continue Shopping</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={18} />
           </button>
         </div>
       </div>

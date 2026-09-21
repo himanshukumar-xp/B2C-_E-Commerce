@@ -35,7 +35,6 @@ const AddProductPage = ({ onBack, onProductCreated }) => {
   const [description, setDescription] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
 
-  // Dynamic specs array
   const [specs, setSpecs] = useState([
     { key: 'Warranty', value: '2-Year Manufacturer' },
     { key: 'Origin', value: 'Designed in California' },
@@ -73,7 +72,7 @@ const AddProductPage = ({ onBack, onProductCreated }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${user.token}`,
+          Authorization: `Bearer ${user?.token}`,
         },
         body: JSON.stringify({
           title,
@@ -91,289 +90,227 @@ const AddProductPage = ({ onBack, onProductCreated }) => {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        addToast(`Product "${data.product.title}" added to catalog!`, 'success');
-        onProductCreated(data.product._id);
+        addToast(`"${title}" published to live catalog!`, 'success');
+        if (onProductCreated) {
+          onProductCreated(data.product?._id);
+        } else {
+          onBack();
+        }
       } else {
         addToast(data.message || 'Error creating product', 'error');
       }
     } catch (err) {
-      addToast('Failed to add product to catalog', 'error');
+      addToast('Network error while publishing product', 'error');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container animate-fade-in" style={{ padding: '40px 24px', maxWidth: '840px' }}>
-      <button
-        onClick={onBack}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: 'none',
-          border: 'none',
-          color: 'var(--text-muted)',
-          fontSize: '0.9rem',
-          fontWeight: 600,
-          cursor: 'pointer',
-          marginBottom: '24px',
-        }}
-      >
-        <ArrowLeft size={16} />
-        <span>Back</span>
-      </button>
+    <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
+      <div className="container" style={{ maxWidth: '840px' }}>
+        <button
+          onClick={onBack}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: 'var(--primary)',
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.86rem',
+            fontWeight: 600,
+            marginBottom: '20px',
+            padding: 0,
+          }}
+        >
+          <ArrowLeft size={16} /> Back to Catalog
+        </button>
 
-      <div className="glass-panel" style={{ padding: '36px', borderRadius: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px' }}>
-          <div
-            style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '14px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <PackagePlus size={24} color="#ffffff" />
-          </div>
-          <div>
-            <h1 style={{ fontSize: '1.8rem', fontWeight: 800 }}>Sell / Add New Product</h1>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-              Publish a new item directly to the local MongoDB catalog for all users to browse and buy.
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          {/* Title */}
-          <div className="form-group">
-            <label className="form-label">Product Title *</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Apex HyperDrive Wireless Gaming Mouse"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="form-control"
-            />
-          </div>
-
-          {/* Category & Brand */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-            <div className="form-group">
-              <label className="form-label">Category *</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="form-control"
-              >
-                <option value="Electronics">Electronics</option>
-                <option value="Audio & Sound">Audio & Sound</option>
-                <option value="Wearables">Wearables</option>
-                <option value="Gaming">Gaming</option>
-                <option value="Fashion">Fashion</option>
-                <option value="Home & Living">Home & Living</option>
-              </select>
+        <div className="glass-card" style={{ padding: '36px', borderRadius: 'var(--radius-xl)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px' }}>
+            <div
+              style={{
+                width: '46px',
+                height: '46px',
+                borderRadius: '12px',
+                background: 'var(--primary-gradient)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff',
+                boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)',
+              }}
+            >
+              <PackagePlus size={24} />
             </div>
+            <div>
+              <h1 style={{ fontSize: '1.6rem', fontWeight: 900 }}>Create New Product Listing</h1>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-body)' }}>
+                Publish a new luxury item to the Nexus catalog
+              </p>
+            </div>
+          </div>
 
+          <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label className="form-label">Brand / Manufacturer</label>
+              <label className="form-label">Product Title</label>
               <input
                 type="text"
-                placeholder="e.g. Vortex"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
                 className="form-control"
-              />
-            </div>
-          </div>
-
-          {/* Pricing & Stock */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
-            <div className="form-group">
-              <label className="form-label">Regular Price ($) *</label>
-              <input
-                type="number"
-                step="0.01"
-                min="1"
+                placeholder="e.g. Nexus Spatial ANC Wireless Headphones"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
                 required
-                placeholder="199.99"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="form-control"
               />
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Discount Price ($) (Optional)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="149.99"
-                value={discountPrice}
-                onChange={(e) => setDiscountPrice(e.target.value)}
-                className="form-control"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Available Stock *</label>
-              <input
-                type="number"
-                min="1"
-                required
-                value={stock}
-                onChange={(e) => setStock(e.target.value)}
-                className="form-control"
-              />
-            </div>
-          </div>
-
-          {/* Image URL & Live Preview */}
-          <div className="form-group">
-            <label className="form-label">Product Image URL *</label>
-            <input
-              type="url"
-              required
-              placeholder="https://images.unsplash.com/..."
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              className="form-control"
-            />
-
-            {/* Preset quick images */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Presets:</span>
-              {PRESET_IMAGES.map((preset, idx) => (
-                <button
-                  type="button"
-                  key={idx}
-                  onClick={() => setImageUrl(preset.url)}
-                  style={{
-                    fontSize: '0.75rem',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid var(--border-subtle)',
-                    padding: '3px 8px',
-                    borderRadius: '6px',
-                    color: 'var(--text-muted)',
-                    cursor: 'pointer',
-                  }}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Category</label>
+                <select
+                  className="form-control"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  style={{ background: 'var(--bg-input)' }}
                 >
-                  {preset.label}
-                </button>
-              ))}
+                  {['Electronics', 'Audio & Sound', 'Wearables', 'Gaming', 'Fashion', 'Home & Living'].map((c) => (
+                    <option key={c} value={c} style={{ background: 'var(--bg-card)' }}>{c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Brand Name</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
-            {/* Live Preview */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Retail Price ($)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  className="form-control"
+                  placeholder="299.99"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Discount Price ($ optional)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  className="form-control"
+                  placeholder="249.99"
+                  value={discountPrice}
+                  onChange={(e) => setDiscountPrice(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Inventory Stock</label>
+                <input
+                  type="number"
+                  className="form-control"
+                  value={stock}
+                  onChange={(e) => setStock(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Image URL</label>
+              <input
+                type="url"
+                className="form-control"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                required
+              />
+              <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)', alignSelf: 'center' }}>Presets:</span>
+                {PRESET_IMAGES.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setImageUrl(p.url)}
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: '0.75rem', padding: '3px 9px' }}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Image Preview Box */}
             {imageUrl && (
               <div
                 style={{
-                  marginTop: '12px',
+                  width: '120px',
+                  height: '120px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  padding: '8px',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '12px',
-                  padding: '10px',
-                  borderRadius: '10px',
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
+                  justifyContent: 'center',
+                  marginBottom: '18px',
                 }}
               >
-                <img
-                  src={imageUrl}
-                  alt="Preview"
-                  style={{ width: '56px', height: '56px', borderRadius: '8px', objectFit: 'cover' }}
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
-                <span style={{ fontSize: '0.82rem', color: 'var(--accent-emerald)' }}>
-                  ✓ Live preview loaded successfully
-                </span>
+                <img src={imageUrl} alt="Preview" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
               </div>
             )}
-          </div>
 
-          {/* Description */}
-          <div className="form-group">
-            <label className="form-label">Detailed Description *</label>
-            <textarea
-              rows={4}
-              required
-              placeholder="Explain product features, materials, craftsmanship, and benefits..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="form-control"
-              style={{ resize: 'vertical' }}
-            />
-          </div>
-
-          {/* Specifications Generator */}
-          <div style={{ borderTop: '1px solid var(--border-subtle)', margin: '24px 0 16px', paddingTop: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <label className="form-label" style={{ marginBottom: 0 }}>
-                Technical Specifications (Optional)
-              </label>
-              <button
-                type="button"
-                onClick={handleAddSpec}
-                className="btn btn-secondary btn-sm"
-                style={{ fontSize: '0.78rem', padding: '4px 10px' }}
-              >
-                <Plus size={13} />
-                <span>Add Spec</span>
-              </button>
+            <div className="form-group">
+              <label className="form-label">Product Description &amp; Highlights</label>
+              <textarea
+                rows={4}
+                className="form-control"
+                placeholder="Enter rich details, materials, specs and warranty..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
+                style={{ resize: 'vertical' }}
+              />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {specs.map((spec, i) => (
-                <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                  <input
-                    type="text"
-                    placeholder="Spec Name (e.g. Battery)"
-                    value={spec.key}
-                    onChange={(e) => handleSpecChange(i, 'key', e.target.value)}
-                    className="form-control"
-                    style={{ flex: 1, padding: '8px 12px', fontSize: '0.88rem' }}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Value (e.g. 40 Hours)"
-                    value={spec.value}
-                    onChange={(e) => handleSpecChange(i, 'value', e.target.value)}
-                    className="form-control"
-                    style={{ flex: 1, padding: '8px 12px', fontSize: '0.88rem' }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSpec(i)}
-                    style={{
-                      background: 'rgba(244, 63, 94, 0.1)',
-                      border: 'none',
-                      color: '#fb7185',
-                      padding: '8px',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+            {/* Featured Product Toggle */}
+            <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '28px', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                style={{ accentColor: 'var(--primary)', width: '18px', height: '18px' }}
+              />
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                Feature on Homepage Carousel &amp; Spotlight
+              </span>
+            </label>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary btn-lg"
-            style={{ width: '100%', marginTop: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-          >
-            <Sparkles size={18} />
-            <span>{loading ? 'Publishing Product...' : 'Publish Product to Catalog'}</span>
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary btn-lg"
+              style={{ width: '100%', borderRadius: 'var(--radius-full)', fontWeight: 800 }}
+            >
+              {loading ? 'Publishing Product...' : 'Publish Product to Catalog'}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

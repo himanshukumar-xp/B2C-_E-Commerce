@@ -1,11 +1,12 @@
-import React from 'react';
-import { Star, ShoppingCart, Heart, Check, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import { Star, ShoppingCart, Heart, Check, Zap, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 
 const ProductCard = ({ product, onViewDetails }) => {
   const { addToCart, cartItems, toggleWishlist, isWishlisted } = useCart();
   const { addToast } = useToast();
+  const [isHovered, setIsHovered] = useState(false);
 
   const isAlreadyInCart = cartItems.some(
     (item) => item.product === (product._id || product.product)
@@ -18,6 +19,7 @@ const ProductCard = ({ product, onViewDetails }) => {
 
   const effectivePrice = product.discountPrice || product.price;
   const wishlisted = isWishlisted(product._id);
+  const mainImage = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : (product.image || '');
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
@@ -29,7 +31,7 @@ const ProductCard = ({ product, onViewDetails }) => {
     e.stopPropagation();
     toggleWishlist(product._id);
     if (!wishlisted) {
-      addToast(`Added to your Wishlist!`, 'success');
+      addToast(`Saved "${product.title}" to your Wishlist!`, 'success');
     } else {
       addToast(`Removed from Wishlist`, 'info');
     }
@@ -38,300 +40,299 @@ const ProductCard = ({ product, onViewDetails }) => {
   return (
     <div
       onClick={() => onViewDetails(product._id)}
-      className="card-panel"
+      className="glass-card"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
         cursor: 'pointer',
-        transition: 'all 0.2s ease',
         position: 'relative',
-        borderRadius: '8px',
-        backgroundColor: '#ffffff',
-        border: '1px solid #e5e7eb',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-3px)';
-        e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.09)';
-        e.currentTarget.style.borderColor = '#cbd5e1';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = '0 1px 4px rgba(0, 0, 0, 0.06)';
-        e.currentTarget.style.borderColor = '#e5e7eb';
+        borderRadius: 'var(--radius-lg)',
+        backgroundColor: 'var(--bg-card)',
+        border: `1px solid ${isHovered ? 'var(--border-focus)' : 'var(--border-subtle)'}`,
+        transform: isHovered ? 'translateY(-6px)' : 'translateY(0)',
+        boxShadow: isHovered ? 'var(--shadow-card-hover)' : 'var(--shadow-card)',
+        transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+        height: '100%',
       }}
     >
-      {/* Top Discount Tag */}
+      {/* Top Floating Badges */}
       <div
         style={{
           position: 'absolute',
-          top: '10px',
-          left: '10px',
-          zIndex: 2,
+          top: '12px',
+          left: '12px',
+          zIndex: 3,
           display: 'flex',
           flexDirection: 'column',
-          gap: '4px',
+          gap: '6px',
+          pointerEvents: 'none',
         }}
       >
         {discountPercent ? (
           <span
             style={{
-              backgroundColor: '#388e3c',
+              backgroundColor: 'var(--accent-rose)',
               color: '#ffffff',
               fontSize: '0.72rem',
               fontWeight: 800,
-              padding: '2px 6px',
-              borderRadius: '3px',
+              padding: '3px 8px',
+              borderRadius: 'var(--radius-full)',
               letterSpacing: '0.02em',
+              boxShadow: '0 2px 8px rgba(244, 63, 94, 0.4)',
+              backdropFilter: 'blur(8px)',
             }}
           >
-            {discountPercent}% OFF
+            -{discountPercent}% OFF
           </span>
         ) : null}
+
         {product.isFeatured && (
           <span
             style={{
-              backgroundColor: '#2874f0',
+              backgroundColor: 'var(--primary)',
               color: '#ffffff',
               fontSize: '0.68rem',
-              fontWeight: 700,
-              padding: '2px 6px',
-              borderRadius: '3px',
+              fontWeight: 800,
+              padding: '3px 8px',
+              borderRadius: 'var(--radius-full)',
+              boxShadow: '0 2px 8px rgba(99, 102, 241, 0.4)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '3px',
             }}
           >
-            POPULAR
+            <Sparkles size={11} /> FEATURED
           </span>
         )}
       </div>
 
-      {/* Wishlist Heart Button (Flipkart Style) */}
+      {/* Floating Wishlist Button */}
       <button
         onClick={handleWishlistClick}
-        aria-label="Wishlist"
+        title={wishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
         style={{
           position: 'absolute',
-          top: '10px',
-          right: '10px',
-          zIndex: 2,
-          width: '32px',
-          height: '32px',
+          top: '12px',
+          right: '12px',
+          zIndex: 4,
+          width: '36px',
+          height: '36px',
           borderRadius: '50%',
-          backgroundColor: '#ffffff',
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--border-subtle)',
+          backgroundColor: wishlisted ? 'rgba(244, 63, 94, 0.15)' : 'var(--bg-glass)',
+          backdropFilter: 'blur(10px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           cursor: 'pointer',
-          boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
-          transition: 'transform 0.15s ease, background-color 0.15s ease',
+          transition: 'all 0.2s',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
         }}
-        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'scale(1.12)';
+          e.currentTarget.style.borderColor = 'var(--accent-rose)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'scale(1)';
+          e.currentTarget.style.borderColor = 'var(--border-subtle)';
+        }}
       >
         <Heart
-          size={16}
-          color={wishlisted ? '#e11d48' : '#94a3b8'}
-          fill={wishlisted ? '#e11d48' : 'none'}
+          size={18}
+          color={wishlisted ? '#f43f5e' : 'var(--text-body)'}
+          fill={wishlisted ? '#f43f5e' : 'none'}
         />
       </button>
 
-      {/* Image Area with clean white/subtle container */}
+      {/* Image Showcase */}
       <div
         style={{
           width: '100%',
-          height: '210px',
-          overflow: 'hidden',
-          backgroundColor: '#ffffff',
+          height: '220px',
+          backgroundColor: 'var(--bg-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '14px',
           position: 'relative',
-          borderBottom: '1px solid #f1f5f9',
+          overflow: 'hidden',
+          padding: '16px',
         }}
       >
         <img
-          src={product.images[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80'}
+          src={mainImage}
           alt={product.title}
+          loading="lazy"
           style={{
-            maxHeight: '100%',
-            maxWidth: '100%',
+            maxWidth: '92%',
+            maxHeight: '92%',
             objectFit: 'contain',
-            transition: 'transform 0.3s ease',
+            transform: isHovered ? 'scale(1.08)' : 'scale(1)',
+            transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+            filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.12))',
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.05)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)';
+          onError={(e) => {
+            e.target.src = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80';
           }}
         />
+
+        {/* Quick Add Overlay on Hover */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '10px',
+            left: '12px',
+            right: '12px',
+            opacity: isHovered ? 1 : 0,
+            transform: isHovered ? 'translateY(0)' : 'translateY(8px)',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+            zIndex: 3,
+          }}
+        >
+          <button
+            onClick={handleAddToCart}
+            className="btn btn-primary btn-sm"
+            style={{
+              width: '100%',
+              borderRadius: 'var(--radius-full)',
+              backdropFilter: 'blur(12px)',
+              padding: '8px 14px',
+              fontSize: '0.84rem',
+            }}
+          >
+            {isAlreadyInCart ? (
+              <>
+                <Check size={14} /> Added to Bag
+              </>
+            ) : (
+              <>
+                <ShoppingCart size={14} /> Quick Add
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Card Body */}
       <div
         style={{
-          padding: '14px 16px 16px',
+          padding: '16px',
           display: 'flex',
           flexDirection: 'column',
           flex: 1,
           justifyContent: 'space-between',
+          gap: '10px',
         }}
       >
         <div>
-          {/* Brand Name */}
-          <div
-            style={{
-              fontSize: '0.75rem',
-              color: '#878787',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-              marginBottom: '3px',
-            }}
-          >
-            {product.brand || product.category}
+          {/* Brand & Stock Status */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span
+              style={{
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                color: 'var(--text-dim)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+              }}
+            >
+              {product.brand || 'Nexus Luxe'}
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <span className="pulse-dot" />
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)', fontWeight: 600 }}>
+                {product.stock > 0 ? 'In Stock' : 'Out of Stock'}
+              </span>
+            </div>
           </div>
 
-          {/* Product Title */}
+          {/* Title */}
           <h3
+            title={product.title}
             style={{
-              fontSize: '0.92rem',
-              fontWeight: 600,
+              fontSize: '0.98rem',
+              fontWeight: 700,
+              color: 'var(--text-main)',
               lineHeight: 1.35,
-              marginBottom: '8px',
-              color: '#212121',
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
               overflow: 'hidden',
-              minHeight: '2.5rem',
+              minHeight: '2.7em',
+              marginBottom: '8px',
             }}
-            title={product.title}
           >
             {product.title}
           </h3>
 
-          {/* Flipkart Rating Pill & Assured Badge */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginBottom: '10px',
-              flexWrap: 'wrap',
-            }}
-          >
+          {/* Rating Pill & Assured Badge */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
             <div className="rating-pill">
-              <span>{product.rating ? product.rating.toFixed(1) : '4.4'}</span>
+              <span>{product.rating ? Number(product.rating).toFixed(1) : '4.8'}</span>
               <Star size={11} fill="#ffffff" color="#ffffff" />
             </div>
-            <span style={{ fontSize: '0.78rem', color: '#878787', fontWeight: 500 }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
               ({product.numReviews || 34})
             </span>
-
-            {/* Nexus Assured Badge */}
-            <div className="assured-badge" title="Nexus Assured: Quality Tested & Fast Dispatched">
-              <span>Nexus</span>
-              <span className="star-icon">✦</span>
-              <span>Assured</span>
-            </div>
+            <span className="assured-badge">
+              <Zap size={10} className="star-icon" /> NEXUS PRIME
+            </span>
           </div>
         </div>
 
-        <div>
-          {/* Pricing Row */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              gap: '8px',
-              flexWrap: 'wrap',
-              marginBottom: '4px',
-            }}
-          >
-            <span
-              style={{
-                fontSize: '1.25rem',
-                fontWeight: 800,
-                color: '#212121',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              ${effectivePrice.toFixed(2)}
-            </span>
-
-            {product.discountPrice > 0 && (
-              <>
+        {/* Pricing & Savings */}
+        <div
+          style={{
+            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '10px',
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+              <span
+                style={{
+                  fontSize: '1.25rem',
+                  fontWeight: 800,
+                  fontFamily: 'var(--font-heading)',
+                  color: 'var(--text-main)',
+                }}
+              >
+                ${Number(effectivePrice).toFixed(2)}
+              </span>
+              {product.discountPrice && product.discountPrice < product.price && (
                 <span
                   style={{
-                    fontSize: '0.85rem',
-                    color: '#878787',
+                    fontSize: '0.84rem',
+                    color: 'var(--text-dim)',
                     textDecoration: 'line-through',
                   }}
                 >
-                  ${product.price.toFixed(2)}
+                  ${Number(product.price).toFixed(2)}
                 </span>
-                {discountPercent && (
-                  <span
-                    style={{
-                      fontSize: '0.82rem',
-                      color: '#388e3c',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {discountPercent}% off
-                  </span>
-                )}
-              </>
-            )}
+              )}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--accent-emerald)', fontWeight: 600, marginTop: '2px' }}>
+              Free Express Shipping
+            </div>
           </div>
 
-          {/* Delivery & Stock Info */}
           <div
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              fontSize: '0.74rem',
-              color: '#64748b',
-              marginBottom: '12px',
-            }}
-          >
-            <span style={{ color: '#2874f0', fontWeight: 600 }}>Free delivery</span>
-            <span style={{ color: product.stock > 0 ? '#16a34a' : '#dc2626', fontWeight: 600 }}>
-              {product.stock > 0 ? (product.stock < 5 ? `Only ${product.stock} left!` : 'In Stock') : 'Out of Stock'}
-            </span>
-          </div>
-
-          {/* Add to Cart Button */}
-          <button
-            onClick={handleAddToCart}
-            disabled={product.stock <= 0}
-            className={`btn btn-sm ${isAlreadyInCart ? 'btn-accent' : 'btn-cart'}`}
-            style={{
-              width: '100%',
-              borderRadius: '4px',
-              padding: '8px 12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
+              fontSize: '0.75rem',
+              color: 'var(--primary)',
               fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '3px',
             }}
           >
-            {isAlreadyInCart ? (
-              <>
-                <Check size={14} />
-                <span>GO TO CART</span>
-              </>
-            ) : (
-              <>
-                <ShoppingCart size={14} />
-                <span>ADD TO CART</span>
-              </>
-            )}
-          </button>
+            <span>View</span> &rarr;
+          </div>
         </div>
       </div>
     </div>

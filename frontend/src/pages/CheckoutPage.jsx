@@ -7,6 +7,8 @@ import {
   Truck,
   ShieldCheck,
   ShoppingBag,
+  CreditCard,
+  Check,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -42,11 +44,11 @@ const CheckoutPage = ({ onBack, onOrderComplete, onOpenAuth }) => {
 
   if (cartItems.length === 0 && !createdOrder) {
     return (
-      <div style={{ backgroundColor: '#f1f2f4', minHeight: '80vh', padding: '60px 0' }}>
+      <div style={{ minHeight: '80vh', padding: '60px 0' }}>
         <div className="container" style={{ textAlign: 'center' }}>
-          <h2 style={{ color: '#212121', marginBottom: '16px' }}>Your cart is empty</h2>
-          <button onClick={onBack} className="btn btn-primary">
-            Back to Shop
+          <h2 style={{ marginBottom: '16px' }}>Your Shopping Bag is Empty</h2>
+          <button onClick={onBack} className="btn btn-primary" style={{ borderRadius: 'var(--radius-full)' }}>
+            Back to Bag
           </button>
         </div>
       </div>
@@ -73,7 +75,7 @@ const CheckoutPage = ({ onBack, onOrderComplete, onOpenAuth }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${user.token}`,
+          Authorization: `Bearer ${user.token}`,
         },
         body: JSON.stringify({
           orderItems: cartItems,
@@ -99,12 +101,12 @@ const CheckoutPage = ({ onBack, onOrderComplete, onOpenAuth }) => {
       if (res.ok && data.success) {
         setCreatedOrder(data.order);
         setStep('payment');
-        window.scrollTo(0, 0);
+        addToast('Delivery address confirmed! Please choose a payment method.', 'success');
       } else {
         addToast(data.message || 'Error initializing order', 'error');
       }
     } catch (err) {
-      addToast('Failed to connect to checkout service', 'error');
+      addToast('Network error while placing order', 'error');
     } finally {
       setPlacingOrder(false);
     }
@@ -116,33 +118,66 @@ const CheckoutPage = ({ onBack, onOrderComplete, onOpenAuth }) => {
   };
 
   return (
-    <div style={{ backgroundColor: '#f1f2f4', minHeight: '85vh', padding: '30px 0 50px' }}>
-      <div className="container" style={{ maxWidth: '1000px' }}>
-        {/* Checkout Progress Stepper (Flipkart Style) */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', marginBottom: '28px' }}>
+    <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
+      <div className="container">
+        {/* Back Link */}
+        <button
+          onClick={onBack}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: 'var(--primary)',
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.86rem',
+            fontWeight: 600,
+            marginBottom: '20px',
+            padding: 0,
+          }}
+        >
+          <ArrowLeft size={16} /> Return to Shopping Bag
+        </button>
+
+        {/* Step Progress Tracker */}
+        <div
+          className="glass-panel"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px 24px',
+            borderRadius: 'var(--radius-xl)',
+            marginBottom: '32px',
+            gap: '24px',
+            maxWidth: '650px',
+            margin: '0 auto 32px',
+          }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div
               style={{
                 width: '28px',
                 height: '28px',
                 borderRadius: '50%',
-                backgroundColor: step === 'address' ? '#2874f0' : '#16a34a',
+                backgroundColor: 'var(--primary)',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: 700,
-                fontSize: '0.82rem',
+                fontWeight: 800,
+                fontSize: '0.8rem',
               }}
             >
-              {step === 'payment' ? '✓' : '1'}
+              {step === 'payment' ? <Check size={16} /> : '1'}
             </div>
-            <span style={{ fontWeight: 700, fontSize: '0.9rem', color: step === 'address' ? '#212121' : '#64748b' }}>
-              Delivery Address
+            <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)' }}>
+              1. Delivery Address
             </span>
           </div>
 
-          <div style={{ width: '40px', height: '2px', backgroundColor: step === 'payment' ? '#16a34a' : '#d1d5db' }} />
+          <div style={{ width: '40px', height: '2px', backgroundColor: step === 'payment' ? 'var(--primary)' : 'var(--border-subtle)' }} />
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div
@@ -150,237 +185,208 @@ const CheckoutPage = ({ onBack, onOrderComplete, onOpenAuth }) => {
                 width: '28px',
                 height: '28px',
                 borderRadius: '50%',
-                backgroundColor: step === 'payment' ? '#2874f0' : '#e2e8f0',
-                color: step === 'payment' ? '#ffffff' : '#878787',
+                backgroundColor: step === 'payment' ? 'var(--primary)' : 'var(--bg-subtle)',
+                color: step === 'payment' ? '#ffffff' : 'var(--text-dim)',
+                border: `1px solid ${step === 'payment' ? 'transparent' : 'var(--border-subtle)'}`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontWeight: 700,
-                fontSize: '0.82rem',
+                fontWeight: 800,
+                fontSize: '0.8rem',
               }}
             >
               2
             </div>
-            <span style={{ fontWeight: 700, fontSize: '0.9rem', color: step === 'payment' ? '#212121' : '#878787' }}>
-              Payment Method
+            <span style={{ fontSize: '0.88rem', fontWeight: step === 'payment' ? 700 : 500, color: step === 'payment' ? 'var(--text-main)' : 'var(--text-dim)' }}>
+              2. Secure Payment
             </span>
           </div>
         </div>
 
-        {step === 'address' ? (
+        {/* Step 1: Address Entry */}
+        {step === 'address' && (
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 340px',
-              gap: '20px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+              gap: '32px',
               alignItems: 'start',
             }}
           >
-            {/* Address Form Card */}
-            <div
-              style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '4px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                padding: '24px 28px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px' }}>
-                <MapPin size={20} color="#2874f0" />
-                <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#212121' }}>
-                  Enter Delivery Address
-                </h2>
+            {/* Form Column */}
+            <div className="glass-panel" style={{ padding: '28px', borderRadius: 'var(--radius-xl)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+                <MapPin size={22} color="var(--primary)" />
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 800 }}>Shipping &amp; Delivery Destination</h2>
               </div>
 
+              {!isAuthenticated && (
+                <div
+                  style={{
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    padding: '12px 16px',
+                    borderRadius: 'var(--radius-md)',
+                    marginBottom: '20px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <span style={{ fontSize: '0.85rem', color: 'var(--text-main)' }}>
+                    Have an account? Sign in for saved addresses and 2x points.
+                  </span>
+                  <button onClick={onOpenAuth} className="btn btn-secondary btn-sm" style={{ borderRadius: 'var(--radius-full)' }}>
+                    Sign In
+                  </button>
+                </div>
+              )}
+
               <form onSubmit={handleAddressSubmit}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">Recipient Name *</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '14px' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Full Name</label>
                     <input
                       type="text"
-                      required
-                      placeholder="e.g. Alex Johnson"
+                      className="form-control"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="form-control"
+                      required
                     />
                   </div>
-
-                  <div className="form-group">
-                    <label className="form-label">Phone Number *</label>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Contact Phone</label>
                     <input
                       type="text"
-                      required
-                      placeholder="+1 (555) 019-2834"
+                      className="form-control"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="form-control"
+                      required
                     />
                   </div>
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Street Address *</label>
+                  <label className="form-label">Street Address &amp; Apartment / Suite</label>
                   <input
                     type="text"
-                    required
-                    placeholder="100 Market St, Apt 4B"
+                    className="form-control"
                     value={street}
                     onChange={(e) => setStreet(e.target.value)}
-                    className="form-control"
+                    required
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">City *</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">City</label>
                     <input
                       type="text"
-                      required
-                      placeholder="Seattle"
+                      className="form-control"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="form-control"
+                      required
                     />
                   </div>
-                  <div className="form-group">
-                    <label className="form-label">State *</label>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">State / Province</label>
                     <input
                       type="text"
-                      required
-                      placeholder="WA"
+                      className="form-control"
                       value={state}
                       onChange={(e) => setState(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">ZIP / Postal Code</label>
+                    <input
+                      type="text"
                       className="form-control"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      required
                     />
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">Postal Code *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="98101"
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                      className="form-control"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Country *</label>
-                    <input
-                      type="text"
-                      required
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      className="form-control"
-                    />
-                  </div>
+                <div className="form-group" style={{ marginBottom: '24px' }}>
+                  <label className="form-label">Country</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    required
+                  />
                 </div>
 
                 <button
                   type="submit"
                   disabled={placingOrder}
-                  className="btn btn-buy-now btn-lg"
-                  style={{ width: '100%', marginTop: '12px', borderRadius: '2px', fontWeight: 800 }}
+                  className="btn btn-primary btn-lg"
+                  style={{ width: '100%', borderRadius: 'var(--radius-full)', fontWeight: 800 }}
                 >
-                  <span>{placingOrder ? 'CREATING ORDER...' : 'DELIVER TO THIS ADDRESS'}</span>
-                  <Lock size={16} />
+                  {placingOrder ? 'Confirming Address...' : 'Continue to Payment Method'}
                 </button>
               </form>
             </div>
 
-            {/* Mini Order Summary Card */}
-            <div
-              style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '4px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                padding: '20px',
-              }}
-            >
-              <h3 style={{ fontSize: '0.85rem', fontWeight: 800, color: '#878787', textTransform: 'uppercase', marginBottom: '14px', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
-                ORDER SUMMARY ({cartItems.length} ITEMS)
+            {/* Sticky Mini Summary */}
+            <div className="glass-panel" style={{ padding: '24px', borderRadius: 'var(--radius-xl)' }}>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', marginBottom: '16px' }}>
+                Order Summary ({cartItems.length} items)
               </h3>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '240px', overflowY: 'auto', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
                 {cartItems.map((item) => (
-                  <div key={item.product} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <img src={item.image} alt={item.title} style={{ width: '40px', height: '40px', objectFit: 'contain' }} />
+                  <div key={item.product} style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      style={{ width: '44px', height: '44px', objectFit: 'contain', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)' }}
+                    />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#212121', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {item.title}
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: '#878787' }}>
-                        Qty: {item.qty} × ${item.price.toFixed(2)}
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>
+                        Qty: {item.qty} &bull; ${(item.price * item.qty).toFixed(2)}
                       </div>
-                    </div>
-                    <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#212121' }}>
-                      ${(item.qty * item.price).toFixed(2)}
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Breakdown */}
-              <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.86rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}>
-                  <span>Price</span>
-                  <span>${itemsPrice.toFixed(2)}</span>
+              <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.88rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-body)' }}>
+                  <span>Subtotal</span>
+                  <span style={{ fontFamily: 'var(--font-mono)' }}>${itemsPrice.toFixed(2)}</span>
                 </div>
-                {discountAmount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#388e3c' }}>
-                    <span>Coupon Discount</span>
-                    <span>-${discountAmount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}>
-                  <span>Delivery Charges</span>
-                  <span style={{ color: '#388e3c', fontWeight: 600 }}>{shippingPrice === 0 ? 'FREE' : `$${shippingPrice.toFixed(2)}`}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-body)' }}>
+                  <span>Shipping</span>
+                  <span style={{ fontFamily: 'var(--font-mono)' }}>{shippingPrice === 0 ? 'FREE' : `$${shippingPrice.toFixed(2)}`}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b' }}>
-                  <span>Tax (8%)</span>
-                  <span>${taxPrice.toFixed(2)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-body)' }}>
+                  <span>Taxes</span>
+                  <span style={{ fontFamily: 'var(--font-mono)' }}>${taxPrice.toFixed(2)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', fontWeight: 800, color: '#212121', borderTop: '1px dashed #e2e8f0', paddingTop: '10px' }}>
-                  <span>Total Amount</span>
-                  <span>${totalPrice.toFixed(2)}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: '1.2rem', color: 'var(--primary)', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px', marginTop: '6px' }}>
+                  <span>Total Due</span>
+                  <span style={{ fontFamily: 'var(--font-heading)' }}>${totalPrice.toFixed(2)}</span>
                 </div>
               </div>
             </div>
           </div>
-        ) : (
-          /* Step 2: Interactive Demo Payment Gateway */
-          <div>
-            <button
-              onClick={() => setStep('address')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'none',
-                border: 'none',
-                color: '#2874f0',
-                cursor: 'pointer',
-                marginBottom: '16px',
-                fontSize: '0.88rem',
-                fontWeight: 600,
-              }}
-            >
-              <ArrowLeft size={16} />
-              <span>Change Delivery Address</span>
-            </button>
+        )}
 
-            <DemoPaymentGateway
-              order={createdOrder}
-              onPaymentSuccess={handlePaymentSuccess}
-              onCancel={() => setStep('address')}
-            />
-          </div>
+        {/* Step 2: Payment Gateway */}
+        {step === 'payment' && createdOrder && (
+          <DemoPaymentGateway
+            order={createdOrder}
+            onSuccess={handlePaymentSuccess}
+            onCancel={() => setStep('address')}
+          />
         )}
       </div>
     </div>

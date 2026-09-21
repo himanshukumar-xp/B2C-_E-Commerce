@@ -10,11 +10,13 @@ import {
   Sparkles,
   Smartphone,
   Check,
+  Zap,
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 
-const DemoPaymentGateway = ({ order, onPaymentSuccess, onCancel }) => {
+const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) => {
+  const handleSuccessCallback = onPaymentSuccess || onSuccess || (() => {});
   const { addToast } = useToast();
   const { user } = useAuth();
 
@@ -49,13 +51,13 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onCancel }) => {
 
     try {
       setProcessingStep('Securing demo 256-bit TLS handshake...');
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 400));
 
       setProcessingStep('Validating simulated payment authorization...');
-      await new Promise((r) => setTimeout(r, 500));
+      await new Promise((r) => setTimeout(r, 450));
 
       setProcessingStep('Confirming settlement & reserving order inventory...');
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 400));
 
       const token = user?.token || JSON.parse(localStorage.getItem('nexus_user') || '{}')?.token;
 
@@ -71,12 +73,11 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onCancel }) => {
         payerName: cardHolder || user?.name || 'Alex Johnson',
       };
 
-      // Send payment confirmation request to backend (supports both POST and PUT)
       const res = await fetch(`http://localhost:5000/api/orders/${order._id}/pay`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(paymentPayload),
       });
@@ -92,10 +93,9 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onCancel }) => {
         setIsSuccess(true);
         addToast('Payment authorized successfully!', 'success');
 
-        // Smooth visual transition before triggering order invoice completion
         setTimeout(() => {
-          onPaymentSuccess(data.order || { ...order, isPaid: true, paymentMethod });
-        }, 1400);
+          handleSuccessCallback(data.order || { ...order, isPaid: true, paymentMethod });
+        }, 1300);
       } else {
         addToast(data.message || 'Payment simulation failed. Please retry.', 'error');
         setProcessing(false);
@@ -109,171 +109,109 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onCancel }) => {
     }
   };
 
-  // Smooth Success State Screen with Live Progression
+  // Success Screen
   if (isSuccess) {
     return (
       <div
-        className="animate-fade-in"
+        className="glass-card animate-fade-in"
         style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '4px',
-          border: '1px solid #e5e7eb',
+          borderRadius: 'var(--radius-xl)',
           padding: '48px 32px',
           textAlign: 'center',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
-          maxWidth: '600px',
+          maxWidth: '560px',
           margin: '0 auto',
         }}
       >
         <div
           style={{
-            width: '80px',
-            height: '80px',
+            width: '74px',
+            height: '74px',
             borderRadius: '50%',
-            backgroundColor: '#f0fdf4',
-            border: '2px solid #16a34a',
+            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            border: '2px solid var(--accent-emerald)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto 20px',
-            animation: 'pulseRing 1.8s infinite',
+            color: 'var(--accent-emerald)',
           }}
         >
-          <CheckCircle2 size={46} color="#16a34a" />
+          <CheckCircle2 size={42} />
         </div>
 
         <span
+          className="badge"
           style={{
-            backgroundColor: '#e8f5e9',
-            color: '#16a34a',
-            fontSize: '0.78rem',
-            fontWeight: 800,
-            padding: '4px 12px',
-            borderRadius: '12px',
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-            display: 'inline-block',
+            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            color: 'var(--accent-emerald)',
             marginBottom: '12px',
           }}
         >
-          Payment Confirmed
+          PAYMENT CONFIRMED
         </span>
 
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#212121', marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '8px' }}>
           Payment Authorized Successfully!
         </h2>
 
-        <p style={{ color: '#64748b', fontSize: '0.94rem', marginBottom: '16px' }}>
-          Simulated settlement of <strong style={{ color: '#212121' }}>${order.totalPrice?.toFixed(2)}</strong> via {paymentMethod}
+        <p style={{ color: 'var(--text-body)', fontSize: '0.94rem', marginBottom: '20px' }}>
+          Simulated settlement of <strong style={{ color: 'var(--primary)' }}>${order.totalPrice?.toFixed(2)}</strong> via {paymentMethod}
         </p>
 
-        {/* Live Step Checklist */}
         <div
+          className="glass-panel"
           style={{
-            backgroundColor: '#f8fafc',
-            borderRadius: '6px',
-            border: '1px solid #f1f5f9',
             padding: '16px 20px',
-            margin: '20px 0 24px',
+            borderRadius: 'var(--radius-md)',
             textAlign: 'left',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
             fontSize: '0.86rem',
+            marginBottom: '20px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-emerald)', fontWeight: 600 }}>
             <Check size={16} />
-            <span>256-bit Demo Handshake Verified</span>
+            <span>256-bit TLS Handshake Authenticated</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-emerald)', fontWeight: 600 }}>
             <Check size={16} />
-            <span>Order #{order._id?.slice(-8)?.toUpperCase()} Confirmed & Inventory Locked</span>
+            <span>Order #{order._id?.slice(-8)?.toUpperCase()} Confirmed &amp; Inventory Locked</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#2874f0', fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary)', fontWeight: 600 }}>
             <Sparkles size={16} />
-            <span>Generating Order Invoice & Redirecting...</span>
+            <span>Redirecting to Order Invoice...</span>
           </div>
         </div>
-
-        {/* Progress Bar */}
-        <div
-          style={{
-            width: '100%',
-            height: '4px',
-            backgroundColor: '#e2e8f0',
-            borderRadius: '2px',
-            overflow: 'hidden',
-            marginBottom: '10px',
-          }}
-        >
-          <div
-            style={{
-              height: '100%',
-              backgroundColor: '#2874f0',
-              animation: 'progressFill 1.4s ease-in-out forwards',
-            }}
-          />
-        </div>
-
-        <span style={{ fontSize: '0.8rem', color: '#878787' }}>
-          Redirecting automatically to confirmation page...
-        </span>
       </div>
     );
   }
 
   return (
     <div
+      className="glass-card animate-fade-in"
       style={{
-        backgroundColor: '#ffffff',
-        borderRadius: '4px',
-        border: '1px solid #e5e7eb',
-        padding: '28px',
-        boxShadow: '0 1px 4px rgba(0, 0, 0, 0.06)',
+        borderRadius: 'var(--radius-xl)',
+        padding: '32px',
+        maxWidth: '780px',
+        margin: '0 auto',
       }}
     >
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-          paddingBottom: '16px',
-          borderBottom: '1px solid #f1f5f9',
-          marginBottom: '20px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '4px',
-              backgroundColor: '#eff6ff',
-              color: '#2874f0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <ShieldCheck size={24} />
-          </div>
-          <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121' }}>Demo Payment Gateway</h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#16a34a', fontWeight: 600 }}>
-              <Lock size={12} />
-              <span>Safe Sandbox Environment • Instant Simulated Confirmation</span>
-            </div>
-          </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '16px', marginBottom: '24px' }}>
+        <div>
+          <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>
+            STEP 2 OF 2
+          </span>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800 }}>
+            Secure Demo Payment Gateway
+          </h2>
         </div>
 
         <div style={{ textAlign: 'right' }}>
-          <span style={{ fontSize: '0.78rem', color: '#878787' }}>Amount Due</span>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#212121' }}>
-            ${order.totalPrice.toFixed(2)}
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>Total Amount:</div>
+          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--primary)', fontFamily: 'var(--font-heading)' }}>
+            ${order?.totalPrice?.toFixed(2)}
           </div>
         </div>
       </div>
@@ -282,325 +220,259 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onCancel }) => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+          gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '10px',
-          marginBottom: '24px',
+          marginBottom: '28px',
         }}
       >
         {[
           { id: 'Card', label: 'Credit / Debit', icon: CreditCard },
-          { id: 'UPI', label: 'UPI / QR Scan', icon: QrCode },
+          { id: 'UPI', label: 'UPI / QR', icon: QrCode },
           { id: 'NetBanking', label: 'Net Banking', icon: Building },
           { id: 'COD', label: 'Pay on Delivery', icon: Truck },
         ].map((m) => {
-          const Icon = m.icon;
+          const IconComp = m.icon;
           const isSelected = paymentMethod === m.id;
           return (
             <button
               key={m.id}
-              type="button"
               onClick={() => setPaymentMethod(m.id)}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '12px 10px',
-                borderRadius: '4px',
-                border: isSelected ? '2px solid #2874f0' : '1px solid #e2e8f0',
-                backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
-                color: isSelected ? '#2874f0' : '#4b5563',
+                gap: '8px',
+                padding: '14px 10px',
+                borderRadius: 'var(--radius-md)',
+                border: `1px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                backgroundColor: isSelected ? 'rgba(99, 102, 241, 0.12)' : 'var(--bg-surface)',
+                color: isSelected ? 'var(--primary)' : 'var(--text-body)',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
+                fontWeight: isSelected ? 700 : 500,
+                fontSize: '0.82rem',
+                transition: 'all 0.2s',
               }}
             >
-              <Icon size={20} color={isSelected ? '#2874f0' : '#64748b'} />
-              <span style={{ fontSize: '0.82rem', fontWeight: isSelected ? 700 : 600 }}>{m.label}</span>
+              <IconComp size={20} />
+              <span>{m.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Method 1: Credit / Debit Card Simulator */}
+      {/* Card Option Visualizer */}
       {paymentMethod === 'Card' && (
-        <div>
-          {/* Virtual Card Visual */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '28px', marginBottom: '24px' }}>
+          {/* 3D Realistic Card Preview */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #1e3a8a 0%, #2874f0 100%)',
-              borderRadius: '8px',
-              padding: '20px 24px',
-              maxWidth: '360px',
-              margin: '0 auto 20px',
-              boxShadow: '0 8px 24px rgba(40, 116, 240, 0.25)',
-              position: 'relative',
+              background: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #7c3aed 100%)',
+              borderRadius: 'var(--radius-lg)',
+              padding: '24px',
               color: '#ffffff',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              minHeight: '200px',
+              boxShadow: '0 16px 36px rgba(67, 56, 202, 0.45)',
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <div style={{ width: '36px', height: '24px', background: 'linear-gradient(90deg, #d4af37, #f3e5ab)', borderRadius: '4px' }} />
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.08em' }}>NEXUS PAY</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.75)' }}>
+                NEXUS PLATINUM
+              </span>
+              <Sparkles size={20} color="#fef08a" />
             </div>
-            <div style={{ fontSize: '1.2rem', fontFamily: 'monospace', letterSpacing: '0.14em', marginBottom: '16px' }}>
-              {cardNumber || '•••• •••• •••• ••••'}
+
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.25rem', letterSpacing: '0.14em', fontWeight: 700 }}>
+              {cardNumber}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: '0.82rem' }}>
               <div>
-                <span style={{ fontSize: '0.62rem', color: '#bfdbfe', textTransform: 'uppercase' }}>Card Holder</span>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                  {cardHolder || 'ALEX JOHNSON'}
-                </div>
+                <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' }}>Card Holder</div>
+                <div style={{ fontWeight: 700 }}>{cardHolder}</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.62rem', color: '#bfdbfe', textTransform: 'uppercase' }}>Expires</span>
-                <div style={{ fontSize: '0.85rem', fontWeight: 700 }}>
-                  {cardExpiry || '12/28'}
-                </div>
+                <div style={{ fontSize: '0.65rem', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' }}>Expires</div>
+                <div style={{ fontWeight: 700 }}>{cardExpiry}</div>
               </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '14px' }}>
-            <button
-              type="button"
-              onClick={autofillDemoCard}
-              className="btn btn-secondary btn-sm"
-              style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '2px' }}
-            >
-              <Sparkles size={14} color="#f59e0b" />
-              <span>Autofill Test Card</span>
-            </button>
-          </div>
+          {/* Card Form */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Card Details</span>
+              <button
+                type="button"
+                onClick={autofillDemoCard}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--primary)',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                ⚡ Autofill Demo Card
+              </button>
+            </div>
 
-          <form onSubmit={handlePayNow}>
             <div className="form-group">
               <label className="form-label">Card Number</label>
               <input
                 type="text"
-                required
-                maxLength="19"
-                placeholder="4242 4242 4242 4242"
+                className="form-control"
                 value={cardNumber}
                 onChange={(e) => setCardNumber(e.target.value)}
-                className="form-control"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Cardholder Name</label>
-              <input
-                type="text"
-                required
-                placeholder="Alex Johnson"
-                value={cardHolder}
-                onChange={(e) => setCardHolder(e.target.value)}
-                className="form-control"
               />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div className="form-group">
-                <label className="form-label">Expiration (MM/YY)</label>
+                <label className="form-label">Expiry (MM/YY)</label>
                 <input
                   type="text"
-                  required
-                  placeholder="12/28"
-                  maxLength="5"
+                  className="form-control"
                   value={cardExpiry}
                   onChange={(e) => setCardExpiry(e.target.value)}
-                  className="form-control"
                 />
               </div>
-
               <div className="form-group">
                 <label className="form-label">CVV</label>
                 <input
                   type="password"
-                  required
-                  placeholder="•••"
-                  maxLength="4"
+                  maxLength={4}
+                  className="form-control"
                   value={cardCvv}
                   onChange={(e) => setCardCvv(e.target.value)}
-                  className="form-control"
                 />
               </div>
             </div>
-
-            <button
-              type="submit"
-              disabled={processing}
-              className="btn btn-buy-now btn-lg"
-              style={{ width: '100%', marginTop: '12px', borderRadius: '2px', fontWeight: 800 }}
-            >
-              {processing ? (
-                <span>{processingStep || 'Processing Demo Payment...'}</span>
-              ) : (
-                <>
-                  <Lock size={16} />
-                  <span>PAY ${order.totalPrice.toFixed(2)}</span>
-                </>
-              )}
-            </button>
-          </form>
+          </div>
         </div>
       )}
 
-      {/* Method 2: UPI / QR Code Simulator */}
+      {/* UPI / QR Option */}
       {paymentMethod === 'UPI' && (
-        <div style={{ textAlign: 'center', padding: '10px 0' }}>
+        <div style={{ textAlign: 'center', padding: '20px 0' }}>
           <div
             style={{
-              display: 'inline-block',
-              padding: '20px',
-              borderRadius: '4px',
-              border: '1px solid #e2e8f0',
-              backgroundColor: '#f8fafc',
-              marginBottom: '16px',
+              width: '180px',
+              height: '180px',
+              margin: '0 auto 16px',
+              backgroundColor: '#ffffff',
+              padding: '12px',
+              borderRadius: 'var(--radius-lg)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
             }}
           >
-            <div
-              style={{
-                width: '160px',
-                height: '160px',
-                border: '3px solid #212121',
-                padding: '6px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(5, 1fr)',
-                gap: '3px',
-                backgroundColor: '#ffffff',
-                margin: '0 auto',
-              }}
-            >
-              {Array.from({ length: 25 }).map((_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    backgroundColor: [0, 1, 4, 5, 6, 8, 12, 14, 18, 20, 21, 24].includes(i) ? '#212121' : 'transparent',
-                    borderRadius: '1px',
-                  }}
-                />
-              ))}
-            </div>
-            <div style={{ color: '#212121', fontSize: '0.8rem', fontWeight: 700, marginTop: '8px' }}>
-              SCAN TO PAY ${order.totalPrice.toFixed(2)}
-            </div>
+            <QrCode size={150} color="#0f172a" />
           </div>
-
-          <p style={{ fontSize: '0.86rem', color: '#64748b', marginBottom: '14px' }}>
-            Scan with any UPI App (Google Pay, PhonePe, Paytm, BHIM)
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-body)', marginBottom: '14px' }}>
+            Scan with any UPI App (Google Pay, Apple Pay, PhonePe, Paytm)
           </p>
-
-          <div className="form-group" style={{ maxWidth: '340px', margin: '0 auto 18px', textAlign: 'left' }}>
-            <label className="form-label">Or enter your UPI ID</label>
+          <div style={{ maxWidth: '340px', margin: '0 auto' }}>
             <input
               type="text"
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
+              placeholder="or enter UPI ID (e.g. user@bank)"
               className="form-control"
+              style={{ textAlign: 'center', fontSize: '0.88rem' }}
             />
           </div>
-
-          <button
-            onClick={handlePayNow}
-            disabled={processing}
-            className="btn btn-buy-now btn-lg"
-            style={{ minWidth: '280px', borderRadius: '2px', fontWeight: 800 }}
-          >
-            {processing ? processingStep || 'Verifying UPI...' : 'AUTHORIZE UPI PAYMENT'}
-          </button>
         </div>
       )}
 
-      {/* Method 3: Net Banking */}
+      {/* NetBanking Option */}
       {paymentMethod === 'NetBanking' && (
-        <div>
-          <p style={{ fontSize: '0.88rem', color: '#64748b', marginBottom: '14px' }}>
-            Select your bank to proceed with simulated net-banking:
-          </p>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-              gap: '10px',
-              marginBottom: '20px',
-            }}
-          >
-            {[
-              'Chase Bank',
-              'Bank of America',
-              'Wells Fargo',
-              'Citigroup',
-              'HDFC Bank',
-              'ICICI Bank',
-            ].map((bank) => (
+        <div style={{ marginBottom: '20px' }}>
+          <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '12px' }}>Popular Banks</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+            {['Chase Bank', 'Bank of America', 'Wells Fargo', 'Citibank', 'HDFC Bank', 'ICICI Bank'].map((bank) => (
               <button
                 key={bank}
-                type="button"
                 onClick={() => setSelectedBank(bank)}
                 style={{
-                  padding: '12px',
-                  borderRadius: '4px',
-                  border: selectedBank === bank ? '2px solid #2874f0' : '1px solid #e2e8f0',
-                  backgroundColor: selectedBank === bank ? '#eff6ff' : '#ffffff',
-                  color: selectedBank === bank ? '#2874f0' : '#212121',
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: `1px solid ${selectedBank === bank ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                  backgroundColor: selectedBank === bank ? 'rgba(99, 102, 241, 0.12)' : 'var(--bg-surface)',
+                  color: selectedBank === bank ? 'var(--primary)' : 'var(--text-main)',
                   fontWeight: selectedBank === bank ? 700 : 500,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
-                  textAlign: 'left',
                 }}
               >
                 {bank}
               </button>
             ))}
           </div>
-
-          <button
-            onClick={handlePayNow}
-            disabled={processing}
-            className="btn btn-buy-now btn-lg"
-            style={{ width: '100%', borderRadius: '2px', fontWeight: 800 }}
-          >
-            {processing ? processingStep || 'Authorizing...' : `PROCEED WITH ${selectedBank.toUpperCase()}`}
-          </button>
         </div>
       )}
 
-      {/* Method 4: Cash On Delivery */}
+      {/* Cash on Delivery Option */}
       {paymentMethod === 'COD' && (
-        <div style={{ textAlign: 'center', padding: '16px 0' }}>
-          <div
-            style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              backgroundColor: '#f0fdf4',
-              color: '#16a34a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 12px',
-            }}
-          >
-            <Truck size={28} />
-          </div>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#212121', marginBottom: '6px' }}>
-            Pay on Delivery
-          </h3>
-          <p style={{ fontSize: '0.86rem', color: '#64748b', maxWidth: '380px', margin: '0 auto 20px', lineHeight: 1.5 }}>
-            Pay in cash or digital scan when your order arrives.
+        <div className="glass-panel" style={{ padding: '24px', textAlign: 'center', borderRadius: 'var(--radius-md)', marginBottom: '20px' }}>
+          <Truck size={38} color="var(--primary)" style={{ marginBottom: '10px' }} />
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>Pay Cash or UPI Upon Arrival</h3>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-body)' }}>
+            No advance payment needed. Handover payment to our verified courier executive at delivery.
           </p>
-
-          <button
-            onClick={handlePayNow}
-            disabled={processing}
-            className="btn btn-buy-now btn-lg"
-            style={{ minWidth: '260px', borderRadius: '2px', fontWeight: 800 }}
-          >
-            {processing ? 'Confirming Dispatch...' : 'CONFIRM ORDER (PAY ON DELIVERY)'}
-          </button>
         </div>
       )}
+
+      {/* Processing Status Banner */}
+      {processing && (
+        <div
+          style={{
+            backgroundColor: 'rgba(99, 102, 241, 0.12)',
+            border: '1px solid var(--primary)',
+            padding: '12px 18px',
+            borderRadius: 'var(--radius-md)',
+            marginBottom: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            fontSize: '0.86rem',
+            color: 'var(--primary)',
+            fontWeight: 600,
+          }}
+        >
+          <Sparkles size={16} className="animate-float" />
+          <span>{processingStep}</span>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
+        <button
+          onClick={onCancel}
+          disabled={processing}
+          className="btn btn-secondary btn-lg"
+          style={{ borderRadius: 'var(--radius-full)' }}
+        >
+          Back to Address
+        </button>
+
+        <button
+          onClick={handlePayNow}
+          disabled={processing}
+          className="btn btn-primary btn-lg"
+          style={{ flex: 1, borderRadius: 'var(--radius-full)', fontWeight: 800, gap: '8px' }}
+        >
+          <Lock size={16} />
+          <span>{processing ? 'Authorizing Payment...' : `Authorize & Pay $${order?.totalPrice?.toFixed(2)}`}</span>
+        </button>
+      </div>
     </div>
   );
 };

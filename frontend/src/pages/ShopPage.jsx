@@ -9,6 +9,8 @@ import {
   Check,
   X,
   ChevronRight,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 
@@ -27,6 +29,7 @@ const ShopPage = ({
   const [minDiscount, setMinDiscount] = useState(0);
   const [assuredOnly, setAssuredOnly] = useState(false);
   const [sortBy, setSortBy] = useState('newest'); // 'popularity' | 'price-asc' | 'price-desc' | 'newest' | 'rating'
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const categories = [
     'All',
@@ -56,7 +59,7 @@ const ShopPage = ({
         if (data.success) {
           let list = data.products || [];
 
-          // Frontend Flipkart filters for discount percentage & assured
+          // Filters for discount percentage & assured
           if (minDiscount > 0) {
             list = list.filter((p) => {
               if (!p.discountPrice || p.discountPrice >= p.price) return false;
@@ -66,7 +69,6 @@ const ShopPage = ({
           }
 
           if (assuredOnly) {
-            // Assured products: rated >= 4.0 and in stock
             list = list.filter((p) => (p.rating || 4.5) >= 4.0 && p.stock > 0);
           }
 
@@ -103,483 +105,354 @@ const ShopPage = ({
     assuredOnly;
 
   return (
-    <div style={{ backgroundColor: '#f1f2f4', minHeight: '85vh', padding: '16px 0 40px' }}>
+    <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
       <div className="container">
-        {/* Flipkart Desktop 2-Column Layout */}
+        {/* Top Header & Breadcrumb Bar */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px',
+            marginBottom: '24px',
+          }}
+        >
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '0.82rem',
+                color: 'var(--text-dim)',
+                marginBottom: '4px',
+              }}
+            >
+              <span>Catalog</span>
+              <span>/</span>
+              <span style={{ color: 'var(--primary)', fontWeight: 600 }}>{selectedCategory}</span>
+              {searchQuery && (
+                <>
+                  <span>/</span>
+                  <span>Results for "{searchQuery}"</span>
+                </>
+              )}
+            </div>
+            <h1 style={{ fontSize: '1.8rem', fontWeight: 900 }}>
+              {selectedCategory === 'All' ? 'All Products' : selectedCategory}
+              <span
+                style={{
+                  fontSize: '0.94rem',
+                  fontWeight: 600,
+                  color: 'var(--text-dim)',
+                  marginLeft: '12px',
+                }}
+              >
+                ({products.length} {products.length === 1 ? 'item' : 'items'})
+              </span>
+            </h1>
+          </div>
+
+          {/* Sort & Mobile Filter Toggle */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div
+              className="glass-panel"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '6px 14px',
+                borderRadius: 'var(--radius-md)',
+              }}
+            >
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-dim)', fontWeight: 600 }}>Sort:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-main)',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="newest" style={{ background: 'var(--bg-card)' }}>Newest Arrivals</option>
+                <option value="popularity" style={{ background: 'var(--bg-card)' }}>Customer Popularity</option>
+                <option value="price-asc" style={{ background: 'var(--bg-card)' }}>Price: Low to High</option>
+                <option value="price-desc" style={{ background: 'var(--bg-card)' }}>Price: High to Low</option>
+                <option value="rating" style={{ background: 'var(--bg-card)' }}>Highest Rated</option>
+              </select>
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                onClick={handleResetFilters}
+                className="btn btn-secondary btn-sm"
+                style={{ borderRadius: 'var(--radius-md)', gap: '6px' }}
+              >
+                <RotateCcw size={14} />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Main Content: Sidebar + Products Grid */}
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: '270px 1fr',
-            gap: '14px',
+            gap: '28px',
             alignItems: 'start',
           }}
         >
-          {/* Left Sidebar Filters (Flipkart Style) */}
+          {/* Filters Sidebar */}
           <aside
+            className="glass-panel"
             style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '4px',
-              border: '1px solid #e5e7eb',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+              padding: '22px',
+              borderRadius: 'var(--radius-xl)',
               position: 'sticky',
-              top: '120px',
+              top: '130px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '24px',
             }}
           >
-            {/* Header with Clear All */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '16px 18px',
-                borderBottom: '1px solid #f1f5f9',
-              }}
-            >
-              <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#212121' }}>
-                Filters
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <SlidersHorizontal size={18} color="var(--primary)" />
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Filters</h3>
+              </div>
               {hasActiveFilters && (
                 <button
                   onClick={handleResetFilters}
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#2874f0',
-                    fontSize: '0.8rem',
+                    color: 'var(--primary)',
+                    fontSize: '0.78rem',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    textTransform: 'uppercase',
+                    padding: 0,
                   }}
                 >
-                  CLEAR ALL
+                  Clear All
                 </button>
               )}
             </div>
 
             {/* Category Filter */}
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#878787', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.04em' }}>
-                CATEGORIES
+            <div>
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, marginBottom: '12px', color: 'var(--text-main)' }}>
+                Category
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {categories.map((cat) => {
                   const isSelected = selectedCategory === cat;
                   return (
-                    <div
+                    <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
                       style={{
-                        padding: '6px 8px',
-                        borderRadius: '3px',
-                        cursor: 'pointer',
-                        fontSize: '0.86rem',
-                        fontWeight: isSelected ? 700 : 500,
-                        color: isSelected ? '#2874f0' : '#212121',
-                        backgroundColor: isSelected ? '#eff6ff' : 'transparent',
                         display: 'flex',
-                        justifyContent: 'space-between',
                         alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '7px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: 'none',
+                        backgroundColor: isSelected ? 'rgba(99, 102, 241, 0.12)' : 'transparent',
+                        color: isSelected ? 'var(--primary)' : 'var(--text-body)',
+                        fontWeight: isSelected ? 700 : 500,
+                        fontSize: '0.86rem',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        transition: 'all 0.15s',
                       }}
                     >
                       <span>{cat}</span>
-                      {isSelected && <Check size={14} color="#2874f0" />}
-                    </div>
+                      {isSelected && <Check size={14} />}
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Nexus Assured Filter Toggle */}
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={assuredOnly}
-                  onChange={(e) => setAssuredOnly(e.target.checked)}
-                  style={{ width: '16px', height: '16px', accentColor: '#2874f0', cursor: 'pointer' }}
-                />
-                <div className="assured-badge" style={{ fontSize: '0.75rem', padding: '3px 8px' }}>
-                  <span>Nexus</span>
-                  <span className="star-icon">✦</span>
-                  <span>Assured</span>
-                </div>
-              </label>
-            </div>
-
-            {/* Price Slider */}
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#878787', textTransform: 'uppercase' }}>
-                  PRICE
-                </span>
-                <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#2874f0' }}>
-                  Under ${maxPrice}
+            {/* Price Range Slider */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>Max Price</span>
+                <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-mono)' }}>
+                  ${maxPrice}
                 </span>
               </div>
               <input
                 type="range"
                 min="20"
                 max="1000"
-                step="10"
+                step="20"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#2874f0', cursor: 'pointer' }}
+                style={{
+                  width: '100%',
+                  accentColor: 'var(--primary)',
+                  cursor: 'pointer',
+                }}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#878787', marginTop: '4px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-dim)', marginTop: '4px' }}>
                 <span>$20</span>
                 <span>$500</span>
                 <span>$1000+</span>
               </div>
             </div>
 
-            {/* Customer Ratings Filter */}
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#878787', textTransform: 'uppercase', marginBottom: '10px' }}>
-                CUSTOMER RATINGS
+            {/* Minimum Star Rating */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '18px' }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, marginBottom: '10px' }}>
+                Minimum Rating
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {[
-                  { val: 4.5, label: '4.5★ & above' },
-                  { val: 4.0, label: '4.0★ & above' },
-                  { val: 0, label: 'All Ratings' },
-                ].map((r) => (
-                  <label
-                    key={r.val}
+                {[4, 3, 2].map((r) => (
+                  <button
+                    key={r}
+                    onClick={() => setMinRating(minRating === r ? 0 : r)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
+                      padding: '6px 10px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: `1px solid ${minRating === r ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                      backgroundColor: minRating === r ? 'rgba(99, 102, 241, 0.12)' : 'transparent',
                       cursor: 'pointer',
-                      fontSize: '0.85rem',
-                      color: minRating === r.val ? '#2874f0' : '#212121',
-                      fontWeight: minRating === r.val ? 700 : 500,
+                      fontSize: '0.82rem',
+                      color: 'var(--text-main)',
+                      fontWeight: minRating === r ? 700 : 500,
                     }}
                   >
-                    <input
-                      type="radio"
-                      name="ratingFilter"
-                      checked={minRating === r.val}
-                      onChange={() => setMinRating(r.val)}
-                      style={{ accentColor: '#2874f0' }}
-                    />
-                    <span>{r.label}</span>
-                  </label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                      {[...Array(r)].map((_, i) => (
+                        <Star key={i} size={12} fill="#f59e0b" color="#f59e0b" />
+                      ))}
+                    </div>
+                    <span>{r} Stars & Above</span>
+                  </button>
                 ))}
               </div>
             </div>
 
-            {/* Discount Filter */}
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid #f1f5f9' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#878787', textTransform: 'uppercase', marginBottom: '10px' }}>
-                DISCOUNT
+            {/* Minimum Discount Filter */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '18px' }}>
+              <div style={{ fontSize: '0.84rem', fontWeight: 700, marginBottom: '10px' }}>
+                Discount Deals
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {[
-                  { val: 50, label: '50% or more' },
-                  { val: 40, label: '40% or more' },
-                  { val: 20, label: '20% or more' },
-                  { val: 0, label: 'All Discounts' },
-                ].map((d) => (
-                  <label
-                    key={d.val}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {[10, 20, 30, 40].map((disc) => (
+                  <button
+                    key={disc}
+                    onClick={() => setMinDiscount(minDiscount === disc ? 0 : disc)}
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
+                      padding: '4px 10px',
+                      borderRadius: 'var(--radius-full)',
+                      border: `1px solid ${minDiscount === disc ? 'var(--accent-rose)' : 'var(--border-subtle)'}`,
+                      backgroundColor: minDiscount === disc ? 'rgba(244, 63, 94, 0.12)' : 'transparent',
+                      color: minDiscount === disc ? 'var(--accent-rose)' : 'var(--text-body)',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
                       cursor: 'pointer',
-                      fontSize: '0.85rem',
-                      color: minDiscount === d.val ? '#2874f0' : '#212121',
-                      fontWeight: minDiscount === d.val ? 700 : 500,
                     }}
                   >
-                    <input
-                      type="radio"
-                      name="discountFilter"
-                      checked={minDiscount === d.val}
-                      onChange={() => setMinDiscount(d.val)}
-                      style={{ accentColor: '#2874f0' }}
-                    />
-                    <span>{d.label}</span>
-                  </label>
+                    {disc}%+ OFF
+                  </button>
                 ))}
               </div>
             </div>
 
-            {/* Availability Filter */}
-            <div style={{ padding: '14px 18px' }}>
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  cursor: 'pointer',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  color: '#212121',
-                }}
-              >
+            {/* Assured & Stock Toggles */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
                 <input
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={(e) => setInStockOnly(e.target.checked)}
-                  style={{ width: '16px', height: '16px', accentColor: '#2874f0' }}
+                  style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }}
                 />
-                <span>In Stock Only</span>
+                <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                  In Stock Only
+                </span>
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
+                <input
+                  type="checkbox"
+                  checked={assuredOnly}
+                  onChange={(e) => setAssuredOnly(e.target.checked)}
+                  style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }}
+                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span className="assured-badge" style={{ padding: '2px 7px', fontSize: '0.66rem' }}>
+                    <Zap size={9} /> PRIME
+                  </span>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-main)' }}>
+                    Nexus Assured
+                  </span>
+                </div>
               </label>
             </div>
           </aside>
 
-          {/* Right Product Grid Area (Flipkart Style) */}
-          <main>
-            {/* Header & Sort Tab Bar */}
-            <div
-              style={{
-                backgroundColor: '#ffffff',
-                borderRadius: '4px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                padding: '16px 20px',
-                marginBottom: '14px',
-              }}
-            >
-              {/* Breadcrumb & Results Count */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '0.78rem',
-                  color: '#878787',
-                  marginBottom: '8px',
-                }}
-              >
-                <span>Home</span>
-                <ChevronRight size={12} />
-                <span>Catalog</span>
-                <ChevronRight size={12} />
-                <span style={{ color: '#212121', fontWeight: 600 }}>{selectedCategory}</span>
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  marginBottom: '12px',
-                }}
-              >
-                <div>
-                  <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121' }}>
-                    {searchQuery ? `Search results for "${searchQuery}"` : `${selectedCategory} Store`}
-                  </h1>
-                  <span style={{ fontSize: '0.8rem', color: '#878787' }}>
-                    (Showing {products.length} products)
-                  </span>
-                </div>
-              </div>
-
-              {/* Flipkart Sort Tabs Bar */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '20px',
-                  borderTop: '1px solid #f1f5f9',
-                  paddingTop: '12px',
-                  overflowX: 'auto',
-                  fontSize: '0.88rem',
-                }}
-              >
-                <span style={{ fontWeight: 700, color: '#212121', whiteSpace: 'nowrap' }}>
-                  Sort By:
-                </span>
-                {[
-                  { id: 'popularity', label: 'Popularity' },
-                  { id: 'price-asc', label: 'Price -- Low to High' },
-                  { id: 'price-desc', label: 'Price -- High to Low' },
-                  { id: 'newest', label: 'Newest First' },
-                  { id: 'rating', label: 'Customer Rating' },
-                ].map((tab) => {
-                  const isActive = sortBy === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setSortBy(tab.id)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        borderBottom: isActive ? '2px solid #2874f0' : '2px solid transparent',
-                        color: isActive ? '#2874f0' : '#475569',
-                        fontWeight: isActive ? 700 : 500,
-                        paddingBottom: '6px',
-                        cursor: 'pointer',
-                        whiteSpace: 'nowrap',
-                        transition: 'color 0.15s ease',
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Filter Chips */}
-              {hasActiveFilters && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    flexWrap: 'wrap',
-                    marginTop: '12px',
-                    paddingTop: '10px',
-                    borderTop: '1px solid #f1f5f9',
-                  }}
-                >
-                  <span style={{ fontSize: '0.78rem', color: '#878787', fontWeight: 600 }}>Active Filters:</span>
-                  {selectedCategory !== 'All' && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        backgroundColor: '#eff6ff',
-                        color: '#2874f0',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        padding: '3px 8px',
-                        borderRadius: '3px',
-                      }}
-                    >
-                      {selectedCategory}
-                      <X size={13} style={{ cursor: 'pointer' }} onClick={() => setSelectedCategory('All')} />
-                    </span>
-                  )}
-                  {maxPrice < 1000 && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        backgroundColor: '#f1f5f9',
-                        color: '#334155',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        padding: '3px 8px',
-                        borderRadius: '3px',
-                      }}
-                    >
-                      Under ${maxPrice}
-                      <X size={13} style={{ cursor: 'pointer' }} onClick={() => setMaxPrice(1000)} />
-                    </span>
-                  )}
-                  {assuredOnly && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        backgroundColor: '#eff6ff',
-                        color: '#2874f0',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        padding: '3px 8px',
-                        borderRadius: '3px',
-                      }}
-                    >
-                      Nexus Assured
-                      <X size={13} style={{ cursor: 'pointer' }} onClick={() => setAssuredOnly(false)} />
-                    </span>
-                  )}
-                  {minDiscount > 0 && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        backgroundColor: '#f0fdf4',
-                        color: '#16a34a',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        padding: '3px 8px',
-                        borderRadius: '3px',
-                      }}
-                    >
-                      {minDiscount}%+ Off
-                      <X size={13} style={{ cursor: 'pointer' }} onClick={() => setMinDiscount(0)} />
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Products Grid */}
+          {/* Products Grid Column */}
+          <div>
             {loading ? (
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                  gap: '14px',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+                  gap: '20px',
                 }}
               >
                 {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <div key={i} className="skeleton" style={{ height: '360px' }} />
+                  <div
+                    key={i}
+                    className="skeleton"
+                    style={{ height: '360px', borderRadius: 'var(--radius-lg)' }}
+                  />
                 ))}
               </div>
             ) : products.length === 0 ? (
               <div
+                className="glass-panel"
                 style={{
-                  backgroundColor: '#ffffff',
-                  borderRadius: '4px',
-                  border: '1px solid #e5e7eb',
-                  padding: '60px 24px',
                   textAlign: 'center',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                  padding: '60px 24px',
+                  borderRadius: 'var(--radius-xl)',
                 }}
               >
-                <div
-                  style={{
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '50%',
-                    backgroundColor: '#f1f5f9',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 16px',
-                  }}
-                >
-                  <PackageOpen size={32} color="#64748b" />
-                </div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121', marginBottom: '6px' }}>
+                <PackageOpen size={48} color="var(--text-dim)" style={{ marginBottom: '16px' }} />
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '8px' }}>
                   No Products Found
                 </h3>
-                <p style={{ fontSize: '0.88rem', color: '#64748b', maxWidth: '400px', margin: '0 auto 20px' }}>
-                  Your search or filters didn't return any matching items. Try resetting your price or category filters.
+                <p style={{ color: 'var(--text-body)', fontSize: '0.92rem', marginBottom: '20px', maxWidth: '400px', margin: '0 auto 20px' }}>
+                  We couldn't find any products matching your active filters or search terms. Try clearing some filters.
                 </p>
                 <button
                   onClick={handleResetFilters}
-                  className="btn btn-primary btn-sm"
-                  style={{ borderRadius: '2px', fontWeight: 700 }}
+                  className="btn btn-primary"
+                  style={{ borderRadius: 'var(--radius-full)' }}
                 >
-                  RESET ALL FILTERS
+                  Reset All Filters
                 </button>
               </div>
             ) : (
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                  gap: '14px',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+                  gap: '20px',
                 }}
               >
                 {products.map((product) => (
@@ -591,7 +464,7 @@ const ShopPage = ({
                 ))}
               </div>
             )}
-          </main>
+          </div>
         </div>
       </div>
     </div>

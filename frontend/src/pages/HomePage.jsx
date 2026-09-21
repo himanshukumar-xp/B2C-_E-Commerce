@@ -13,6 +13,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
+  Laptop,
+  Headphones,
+  Watch,
+  Gamepad2,
+  Shirt,
+  Home,
+  Flame,
+  Star,
+  Layers,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { useToast } from '../context/ToastContext';
@@ -23,6 +32,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState(false);
   const [bannerIndex, setBannerIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState('trending'); // 'trending' | 'deals' | 'new' | 'top-rated'
   const { addToast } = useToast();
 
   // Real-time Countdown Timer for "Deals of the Day"
@@ -49,7 +59,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
     const fetchData = async () => {
       try {
         const [prodRes, catRes] = await Promise.all([
-          fetch('http://localhost:5000/api/products?limit=8'),
+          fetch('http://localhost:5000/api/products?limit=12'),
           fetch('http://localhost:5000/api/products/categories'),
         ]);
         const prodData = await prodRes.json();
@@ -68,31 +78,34 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
 
   const banners = [
     {
-      title: 'Mega Autumn Tech & Lifestyle Sale',
-      subtitle: 'Up to 50% Off Top Brands • Titanium Wearables, ANC Audio, OLED Monitors',
-      badge: 'FLIPKART-STYLE MEGA DEAL',
-      btnText: 'Shop Mega Sale',
-      category: 'Electronics',
-      bgGradient: 'linear-gradient(135deg, #1e3a8a 0%, #2874f0 60%, #38bdf8 100%)',
+      title: 'Studio ANC Audio & Sound Architecture',
+      subtitle: 'Spatial acoustic drivers, titanium diaphragm, 45-hour ultra-clear lossless wireless audio.',
+      badge: 'AUDIO ENGINEERING DROP',
+      btnText: 'Shop Acoustic Gear',
+      category: 'Audio & Sound',
+      bgGradient: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 75%, #6366f1 100%)',
       img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+      price: '$299.99',
     },
     {
-      title: 'Gaming Gear & Precision Peripherals',
-      subtitle: 'Mechanical Keyboards, Wireless Gaming Mice & Ultra-wide Curved Monitors',
-      badge: 'SPECIAL GAMER DROPS',
-      btnText: 'Explore Gaming',
+      title: 'Next-Gen Esports & Precision Hardware',
+      subtitle: 'Ultra-low latency mechanical switches, high-DPI optical sensors & 240Hz OLED color fidelity.',
+      badge: 'PRO GAMING LABS',
+      btnText: 'Explore Gaming Droplist',
       category: 'Gaming',
-      bgGradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 60%, #c084fc 100%)',
+      bgGradient: 'linear-gradient(135deg, #3b0764 0%, #581c87 40%, #7e22ce 75%, #a855f7 100%)',
       img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
+      price: '$189.99',
     },
     {
-      title: 'Smart Wearables & Health Trackers',
-      subtitle: 'Titanium chassis, ECG sensor, AMOLED always-on display with 7-day battery',
-      badge: 'NEXUS EXCLUSIVE',
+      title: 'Titanium Smart Wearables & Biometrics',
+      subtitle: 'Continuous health telemetry, sapphire glass crystal, ECG cardiac sensor with 10-day battery.',
+      badge: 'NEXUS BIOMETRICS',
       btnText: 'Shop Wearables',
       category: 'Wearables',
-      bgGradient: 'linear-gradient(135deg, #065f46 0%, #059669 60%, #34d399 100%)',
+      bgGradient: 'linear-gradient(135deg, #022c22 0%, #064e3b 40%, #047857 75%, #10b981 100%)',
       img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
+      price: '$349.99',
     },
   ];
 
@@ -105,52 +118,101 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
 
   const pad = (n) => String(n).padStart(2, '0');
 
+  // Filter products by tab
+  const getTabProducts = () => {
+    if (activeTab === 'deals') {
+      return featuredProducts.filter((p) => p.discountPrice && p.discountPrice < p.price);
+    }
+    if (activeTab === 'new') {
+      return [...featuredProducts].reverse();
+    }
+    if (activeTab === 'top-rated') {
+      return [...featuredProducts].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    }
+    return featuredProducts;
+  };
+
+  const displayedProducts = getTabProducts();
+
+  const categoryIcons = {
+    'Electronics': Laptop,
+    'Audio & Sound': Headphones,
+    'Wearables': Watch,
+    'Gaming': Gamepad2,
+    'Fashion': Shirt,
+    'Home & Living': Home,
+  };
+
   return (
-    <div className="animate-fade-in" style={{ padding: '16px 0 40px' }}>
+    <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
       <div className="container">
-        {/* Flipkart-Style Hero Banner Carousel */}
-        <section style={{ position: 'relative', marginBottom: '16px' }}>
+        {/* Dynamic Hero Showcase Carousel */}
+        <section style={{ position: 'relative', marginBottom: '32px' }}>
           <div
             style={{
               background: banners[bannerIndex].bgGradient,
-              borderRadius: '8px',
+              borderRadius: 'var(--radius-xl)',
               overflow: 'hidden',
-              minHeight: '290px',
+              minHeight: '380px',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '36px 48px',
-              color: '#ffffff',
               position: 'relative',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+              boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.45)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
             }}
           >
-            {/* Left Content */}
-            <div style={{ maxWidth: '640px', zIndex: 2 }}>
+            {/* Ambient Background Radial Glow */}
+            <div
+              style={{
+                position: 'absolute',
+                right: '15%',
+                top: '50%',
+                transform: 'translate(50%, -50%)',
+                width: '450px',
+                height: '450px',
+                background: 'radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%)',
+                pointerEvents: 'none',
+              }}
+            />
+
+            <div
+              style={{
+                padding: '44px',
+                zIndex: 2,
+                maxWidth: '640px',
+                color: '#ffffff',
+              }}
+            >
               <span
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
                   backgroundColor: 'rgba(255, 255, 255, 0.2)',
                   backdropFilter: 'blur(8px)',
                   color: '#ffffff',
                   fontSize: '0.74rem',
                   fontWeight: 800,
-                  padding: '4px 10px',
-                  borderRadius: '3px',
-                  letterSpacing: '0.04em',
-                  display: 'inline-block',
-                  marginBottom: '12px',
+                  letterSpacing: '0.08em',
+                  padding: '4px 12px',
+                  borderRadius: 'var(--radius-full)',
+                  marginBottom: '16px',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
                 }}
               >
+                <Sparkles size={13} color="#fef08a" />
                 {banners[bannerIndex].badge}
               </span>
 
               <h1
                 style={{
-                  fontSize: 'clamp(1.8rem, 3.2vw, 2.7rem)',
-                  fontWeight: 800,
-                  lineHeight: 1.2,
-                  marginBottom: '10px',
+                  fontSize: 'clamp(2rem, 3.5vw, 2.8rem)',
+                  fontWeight: 900,
                   color: '#ffffff',
+                  lineHeight: 1.15,
+                  marginBottom: '16px',
+                  letterSpacing: '-0.03em',
+                  textShadow: '0 2px 10px rgba(0,0,0,0.3)',
                 }}
               >
                 {banners[bannerIndex].title}
@@ -158,268 +220,434 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
 
               <p
                 style={{
-                  fontSize: '1rem',
+                  fontSize: '1.02rem',
                   color: 'rgba(255, 255, 255, 0.9)',
-                  marginBottom: '24px',
-                  lineHeight: 1.5,
+                  marginBottom: '26px',
+                  lineHeight: 1.55,
+                  fontWeight: 400,
                 }}
               >
                 {banners[bannerIndex].subtitle}
               </p>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
                 <button
                   onClick={() => onSelectCategory(banners[bannerIndex].category)}
-                  className="btn btn-lg"
-                  style={{
-                    backgroundColor: '#ffffff',
-                    color: '#2874f0',
-                    fontWeight: 800,
-                    borderRadius: '4px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                  }}
+                  className="btn btn-buy-now btn-lg"
+                  style={{ borderRadius: 'var(--radius-full)' }}
                 >
                   <span>{banners[bannerIndex].btnText}</span>
                   <ArrowRight size={18} />
                 </button>
+
                 <button
-                  onClick={() => onNavigateShop()}
-                  className="btn btn-lg"
+                  onClick={onNavigateShop}
+                  className="btn btn-secondary btn-lg"
                   style={{
+                    borderRadius: 'var(--radius-full)',
                     backgroundColor: 'rgba(255, 255, 255, 0.15)',
                     color: '#ffffff',
                     border: '1px solid rgba(255, 255, 255, 0.3)',
-                    fontWeight: 700,
-                    borderRadius: '4px',
+                    backdropFilter: 'blur(8px)',
                   }}
                 >
-                  View All Products
+                  <span>Browse All Catalog</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Product Image */}
+            {/* Showcase Image with Floating Card */}
             <div
               style={{
-                zIndex: 2,
+                position: 'absolute',
+                right: '40px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                width: '380px',
+                height: '320px',
                 display: 'none',
-                maxHeight: '260px',
-                width: '320px',
                 alignItems: 'center',
                 justifyContent: 'center',
+                zIndex: 2,
               }}
-              className="desktop-only-banner-img"
+              className="d-lg-flex"
             >
               <img
                 src={banners[bannerIndex].img}
-                alt=""
+                alt="Showcase"
+                className="animate-float"
                 style={{
-                  maxHeight: '240px',
                   maxWidth: '100%',
+                  maxHeight: '100%',
                   objectFit: 'contain',
-                  filter: 'drop-shadow(0 15px 25px rgba(0,0,0,0.35))',
+                  filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.5))',
                 }}
               />
             </div>
 
-            {/* Carousel Arrows */}
+            {/* Carousel Navigation Arrows */}
             <button
               onClick={() => setBannerIndex((prev) => (prev === 0 ? banners.length - 1 : prev - 1))}
               style={{
                 position: 'absolute',
-                left: '12px',
+                left: '16px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                width: '36px',
-                height: '56px',
-                backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                color: '#212121',
-                border: 'none',
-                borderRadius: '4px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(0, 0, 0, 0.35)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                zIndex: 5,
+                zIndex: 4,
+                transition: 'all 0.2s',
               }}
             >
               <ChevronLeft size={22} />
             </button>
+
             <button
               onClick={() => setBannerIndex((prev) => (prev === banners.length - 1 ? 0 : prev + 1))}
               style={{
                 position: 'absolute',
-                right: '12px',
+                right: '16px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                width: '36px',
-                height: '56px',
-                backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                color: '#212121',
-                border: 'none',
-                borderRadius: '4px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: 'rgba(0, 0, 0, 0.35)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                zIndex: 5,
+                zIndex: 4,
+                transition: 'all 0.2s',
               }}
             >
               <ChevronRight size={22} />
             </button>
+
+            {/* Slide Indicator Dots */}
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '16px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                display: 'flex',
+                gap: '8px',
+                zIndex: 4,
+              }}
+            >
+              {banners.map((_, i) => (
+                <div
+                  key={i}
+                  onClick={() => setBannerIndex(i)}
+                  style={{
+                    width: bannerIndex === i ? '28px' : '8px',
+                    height: '8px',
+                    borderRadius: '4px',
+                    backgroundColor: bannerIndex === i ? '#ffffff' : 'rgba(255, 255, 255, 0.4)',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                  }}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* Flipkart Coupon Banner Strip */}
-        <div
+        {/* Live Deals of the Day Banner with Glowing Countdown */}
+        <section
+          className="glass-card"
           style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
-            borderRadius: '4px',
-            padding: '12px 20px',
+            padding: '20px 24px',
+            marginBottom: '36px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
             flexWrap: 'wrap',
-            gap: '12px',
+            gap: '16px',
+            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%)',
+            border: '1px solid rgba(99, 102, 241, 0.25)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
             <div
               style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '4px',
-                backgroundColor: '#eff6ff',
-                color: '#2874f0',
+                width: '44px',
+                height: '44px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                color: '#ffffff',
+                boxShadow: '0 4px 16px rgba(245, 158, 11, 0.4)',
               }}
             >
-              <Tag size={20} />
+              <Flame size={24} />
             </div>
             <div>
-              <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#212121' }}>
-                Bank & Promotional Discount: Flat 20% Off!
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span
+                  style={{
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.06em',
+                    color: 'var(--accent-orange)',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  ⚡ LIMITED TIME DROP
+                </span>
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                Apply promo code <strong style={{ color: '#2874f0' }}>SAVE20</strong> at checkout for instant 20% discount on entire cart.
-              </div>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>
+                Deals of the Day: Extra 20% - 50% Off
+              </h2>
             </div>
           </div>
 
-          <button
-            onClick={handleCopyCode}
-            style={{
-              backgroundColor: '#f8fafc',
-              border: '1px dashed #2874f0',
-              color: '#2874f0',
-              padding: '8px 16px',
-              borderRadius: '4px',
-              fontWeight: 700,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            {copiedCode ? <Check size={16} color="#16a34a" /> : <Copy size={16} />}
-            <span>{copiedCode ? 'COPIED!' : 'CODE: SAVE20'}</span>
-          </button>
-        </div>
+          {/* Digital Flip-style Countdown */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+              Ends In:
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              {[
+                { label: 'HR', val: pad(timeLeft.hours) },
+                { label: 'MIN', val: pad(timeLeft.minutes) },
+                { label: 'SEC', val: pad(timeLeft.seconds) },
+              ].map((item, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    backgroundColor: 'var(--bg-surface-elevated)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '6px 10px',
+                    textAlign: 'center',
+                    minWidth: '46px',
+                    boxShadow: 'var(--shadow-xs)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '1.1rem',
+                      fontWeight: 800,
+                      color: 'var(--text-main)',
+                      lineHeight: 1,
+                    }}
+                  >
+                    {item.val}
+                  </div>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-dim)', marginTop: '2px' }}>
+                    {item.label}
+                  </div>
+                </div>
+              ))}
+            </div>
 
-        {/* Flipkart "Deals of the Day" Section with Real-Time Countdown Timer */}
-        <section
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '4px',
-            border: '1px solid #e5e7eb',
-            padding: '18px 20px',
-            marginBottom: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-          }}
-        >
-          {/* Header Row */}
+            <button
+              onClick={() => {
+                setActiveTab('deals');
+                const el = document.getElementById('catalog-tabs');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="btn btn-primary btn-sm"
+              style={{ borderRadius: 'var(--radius-full)' }}
+            >
+              View Deals
+            </button>
+          </div>
+        </section>
+
+        {/* Curated Categories Grid */}
+        <section style={{ marginBottom: '44px' }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              borderBottom: '1px solid #f1f5f9',
-              paddingBottom: '14px',
-              marginBottom: '18px',
-              flexWrap: 'wrap',
-              gap: '12px',
+              marginBottom: '20px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#212121' }}>
-                Deals of the Day
-              </h2>
-
-              {/* Countdown Timer */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  padding: '4px 10px',
-                  borderRadius: '4px',
-                  fontSize: '0.82rem',
-                  color: '#878787',
-                  fontWeight: 600,
-                }}
-              >
-                <Clock size={16} color="#2874f0" />
-                <span style={{ color: '#212121', fontWeight: 700 }}>
-                  {pad(timeLeft.hours)} : {pad(timeLeft.minutes)} : {pad(timeLeft.seconds)} Left
-                </span>
-              </div>
+            <div>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>
+                CURATED SELECTIONS
+              </span>
+              <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Explore by Category</h2>
             </div>
-
             <button
-              onClick={() => onNavigateShop()}
-              className="btn btn-primary btn-sm"
-              style={{
-                borderRadius: '2px',
-                fontWeight: 700,
-                letterSpacing: '0.02em',
-              }}
+              onClick={onNavigateShop}
+              className="btn btn-secondary btn-sm"
+              style={{ borderRadius: 'var(--radius-full)' }}
             >
-              VIEW ALL
+              View All Categories &rarr;
             </button>
           </div>
 
-          {/* Product Grid (Flipkart Desktop Row / Grid) */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: '16px',
+            }}
+          >
+            {[
+              { name: 'Electronics', count: '48 Products', icon: Laptop, color: '#6366f1' },
+              { name: 'Audio & Sound', count: '32 Products', icon: Headphones, color: '#ec4899' },
+              { name: 'Wearables', count: '24 Products', icon: Watch, color: '#10b981' },
+              { name: 'Gaming', count: '38 Products', icon: Gamepad2, color: '#8b5cf6' },
+              { name: 'Fashion', count: '56 Products', icon: Shirt, color: '#f59e0b' },
+              { name: 'Home & Living', count: '29 Products', icon: Home, color: '#06b6d4' },
+            ].map((cat) => {
+              const IconComp = cat.icon;
+              return (
+                <div
+                  key={cat.name}
+                  onClick={() => onSelectCategory(cat.name)}
+                  className="glass-card"
+                  style={{
+                    padding: '24px 18px',
+                    textAlign: 'center',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '12px',
+                    borderRadius: 'var(--radius-lg)',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '56px',
+                      height: '56px',
+                      borderRadius: 'var(--radius-md)',
+                      backgroundColor: `rgba(${cat.color === '#6366f1' ? '99,102,241' : '16,185,129'}, 0.12)`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: cat.color,
+                      transition: 'transform 0.3s',
+                    }}
+                  >
+                    <IconComp size={28} />
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '4px' }}>
+                      {cat.name}
+                    </h3>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>
+                      {cat.count}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Interactive Tabbed Products Showcase */}
+        <section id="catalog-tabs" style={{ marginBottom: '48px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '16px',
+              marginBottom: '24px',
+            }}
+          >
+            <div>
+              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>
+                POPULAR PICKS
+              </span>
+              <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Featured Products</h2>
+            </div>
+
+            {/* Showcase Tab Filters */}
+            <div
+              className="glass-panel"
+              style={{
+                display: 'flex',
+                padding: '4px',
+                borderRadius: 'var(--radius-full)',
+                gap: '4px',
+              }}
+            >
+              {[
+                { id: 'trending', label: 'Trending Drops', icon: Flame },
+                { id: 'deals', label: 'Flash Deals', icon: Zap },
+                { id: 'new', label: 'New Arrivals', icon: Sparkles },
+                { id: 'top-rated', label: 'Top Rated', icon: Star },
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '7px 16px',
+                      borderRadius: 'var(--radius-full)',
+                      border: 'none',
+                      backgroundColor: isActive ? 'var(--primary)' : 'transparent',
+                      color: isActive ? '#ffffff' : 'var(--text-body)',
+                      fontWeight: isActive ? 700 : 500,
+                      fontSize: '0.84rem',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s',
+                    }}
+                  >
+                    <TabIcon size={14} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Products Grid */}
           {loading ? (
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                gap: '16px',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gap: '20px',
               }}
             >
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="skeleton" style={{ height: '360px' }} />
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div
+                  key={i}
+                  className="skeleton"
+                  style={{ height: '380px', borderRadius: 'var(--radius-lg)' }}
+                />
               ))}
             </div>
           ) : (
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
-                gap: '16px',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gap: '20px',
               }}
             >
-              {featuredProducts.slice(0, 4).map((product) => (
+              {displayedProducts.slice(0, 8).map((product) => (
                 <ProductCard
                   key={product._id}
                   product={product}
@@ -428,184 +656,94 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
               ))}
             </div>
           )}
-        </section>
 
-        {/* Curated Categories Bar (Flipkart Style) */}
-        <section
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '4px',
-            border: '1px solid #e5e7eb',
-            padding: '20px',
-            marginBottom: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121' }}>
-              Featured Collections & Top Picks
-            </h3>
-            <span style={{ fontSize: '0.82rem', color: '#2874f0', fontWeight: 700, cursor: 'pointer' }} onClick={() => onNavigateShop()}>
-              Explore All Categories →
-            </span>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
-              gap: '14px',
-            }}
-          >
-            {[
-              { name: 'Electronics', count: '4+ Items', discount: 'Up to 40% Off', img: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=400&q=80' },
-              { name: 'Audio & Sound', count: '3+ Items', discount: 'From $49.99', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80' },
-              { name: 'Wearables', count: '2+ Items', discount: 'Min 25% Off', img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80' },
-              { name: 'Gaming', count: '3+ Items', discount: 'Hot Deals', img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=400&q=80' },
-              { name: 'Fashion', count: '2+ Items', discount: 'Under $99', img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80' },
-              { name: 'Home & Living', count: '2+ Items', discount: 'Up to 35% Off', img: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=400&q=80' },
-            ].map((cat) => (
-              <div
-                key={cat.name}
-                onClick={() => onSelectCategory(cat.name)}
-                style={{
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '6px',
-                  padding: '14px',
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.borderColor = '#2874f0';
-                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.06)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                  e.currentTarget.style.boxShadow = 'none';
-                }}
-              >
-                <img
-                  src={cat.img}
-                  alt={cat.name}
-                  style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '4px', margin: '0 auto 10px' }}
-                />
-                <h4 style={{ fontSize: '0.9rem', fontWeight: 700, color: '#212121', marginBottom: '2px' }}>
-                  {cat.name}
-                </h4>
-                <div style={{ fontSize: '0.78rem', color: '#388e3c', fontWeight: 700 }}>
-                  {cat.discount}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Featured Showcase Catalog Grid */}
-        <section
-          style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '4px',
-            border: '1px solid #e5e7eb',
-            padding: '20px',
-            marginBottom: '16px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              borderBottom: '1px solid #f1f5f9',
-              paddingBottom: '14px',
-              marginBottom: '18px',
-            }}
-          >
-            <div>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#212121' }}>
-                Trending Products & Best Sellers
-              </h2>
-              <span style={{ fontSize: '0.8rem', color: '#878787' }}>
-                Handpicked premium selections with Nexus Assured badge & warranty
-              </span>
-            </div>
-
+          <div style={{ textAlign: 'center', marginTop: '36px' }}>
             <button
-              onClick={() => onNavigateShop()}
-              className="btn btn-secondary btn-sm"
-              style={{ fontWeight: 700 }}
+              onClick={onNavigateShop}
+              className="btn btn-secondary btn-lg"
+              style={{ borderRadius: 'var(--radius-full)', padding: '12px 36px' }}
             >
-              <span>Explore All</span>
-              <ArrowRight size={14} />
+              <span>Explore Complete Catalog ({featuredProducts.length}+ Items)</span>
+              <ArrowRight size={18} />
             </button>
           </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
-              gap: '16px',
-            }}
-          >
-            {featuredProducts.map((product) => (
-              <ProductCard
-                key={product._id}
-                product={product}
-                onViewDetails={onViewProduct}
-              />
-            ))}
-          </div>
         </section>
 
-        {/* Flipkart Trust & Guarantees Bar */}
-        <div
+        {/* Interactive VIP Coupon Banner */}
+        <section
+          className="glass-card"
           style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e5e7eb',
-            borderRadius: '4px',
-            padding: '20px 24px',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '20px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+            padding: '36px 32px',
+            borderRadius: 'var(--radius-xl)',
+            background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%)',
+            border: '1px solid rgba(99, 102, 241, 0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '24px',
+            position: 'relative',
+            overflow: 'hidden',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ color: '#2874f0' }}><ShieldCheck size={28} /></div>
-            <div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#212121' }}>100% Authentic Products</div>
-              <div style={{ fontSize: '0.76rem', color: '#878787' }}>Nexus Assured quality check</div>
-            </div>
+          <div style={{ maxWidth: '580px', zIndex: 2 }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                color: 'var(--primary)',
+                fontWeight: 800,
+                fontSize: '0.78rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                marginBottom: '8px',
+              }}
+            >
+              <Sparkles size={14} /> VIP MEMBER PERK
+            </span>
+            <h2 style={{ fontSize: '1.8rem', fontWeight: 900, marginBottom: '10px' }}>
+              Claim Extra 20% Off Your Entire Cart
+            </h2>
+            <p style={{ color: 'var(--text-body)', fontSize: '0.96rem', lineHeight: 1.5 }}>
+              Use our exclusive limited-time coupon code at checkout to enjoy instant 20% discount plus earn double SuperCoins rewards.
+            </p>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ color: '#16a34a' }}><RotateCcw size={28} /></div>
-            <div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#212121' }}>7 Days Replacement</div>
-              <div style={{ fontSize: '0.76rem', color: '#878787' }}>Hassle-free easy returns</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', zIndex: 2 }}>
+            <div
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                border: '2px dashed var(--primary)',
+                borderRadius: 'var(--radius-md)',
+                padding: '10px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '1.25rem',
+                  fontWeight: 900,
+                  letterSpacing: '0.08em',
+                  color: 'var(--primary)',
+                }}
+              >
+                SAVE20
+              </span>
+              <button
+                onClick={handleCopyCode}
+                className="btn btn-primary btn-sm"
+                style={{ borderRadius: 'var(--radius-sm)' }}
+              >
+                {copiedCode ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+              </button>
             </div>
           </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ color: '#fb641b' }}><Truck size={28} /></div>
-            <div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#212121' }}>Free Express Delivery</div>
-              <div style={{ fontSize: '0.76rem', color: '#878787' }}>On orders above $50</div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ color: '#ff9f00' }}><CreditCard size={28} /></div>
-            <div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#212121' }}>Secure Payment Options</div>
-              <div style={{ fontSize: '0.76rem', color: '#878787' }}>Card, UPI, NetBanking & COD</div>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   );

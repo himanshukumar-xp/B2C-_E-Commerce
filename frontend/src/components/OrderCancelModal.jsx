@@ -58,7 +58,7 @@ const CANCELLATION_REASONS = [
   },
 ];
 
-const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
+const OrderCancelModal = ({ order, isOpen = true, onClose, onOrderCancelled }) => {
   const { addToast } = useToast();
   const { addToCart } = useCart();
 
@@ -107,7 +107,7 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
               item.qty
             );
           });
-          addToast('Items restored back to your Shopping Cart!', 'info');
+          addToast('Items restored back to your Shopping Bag!', 'info');
         }
 
         addToast(data.message || 'Order cancelled successfully', 'success');
@@ -124,31 +124,17 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.65)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 6000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-      }}
-      onClick={onClose}
-    >
+    <div className="modal-overlay" onClick={onClose}>
       <div
+        className="glass-card animate-fade-in"
         style={{
           width: '100%',
-          maxWidth: '540px',
+          maxWidth: '560px',
           maxHeight: '90vh',
           overflowY: 'auto',
-          padding: '28px',
+          padding: '30px',
           position: 'relative',
-          borderRadius: '4px',
-          backgroundColor: '#ffffff',
-          boxShadow: '0 20px 50px rgba(0, 0, 0, 0.25)',
+          borderRadius: 'var(--radius-xl)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -157,11 +143,11 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
           onClick={onClose}
           style={{
             position: 'absolute',
-            top: '18px',
-            right: '18px',
+            top: '20px',
+            right: '20px',
             background: 'none',
             border: 'none',
-            color: '#64748b',
+            color: 'var(--text-dim)',
             cursor: 'pointer',
           }}
         >
@@ -169,153 +155,128 @@ const OrderCancelModal = ({ order, isOpen, onClose, onOrderCancelled }) => {
         </button>
 
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
           <div
             style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '4px',
-              backgroundColor: '#fff1f2',
-              color: '#e11d48',
+              width: '44px',
+              height: '44px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'rgba(244, 63, 94, 0.15)',
+              color: 'var(--accent-rose)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
-            <AlertTriangle size={22} />
+            <RotateCcw size={22} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121' }}>Cancel Order #{order._id.slice(-6).toUpperCase()}</h2>
-            <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
-              Total: <strong>${order.totalPrice?.toFixed(2)}</strong> • {order.orderItems?.length || 0} items
-            </p>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Cancel Order Request</h2>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>
+              Order #{order._id?.slice(-8)?.toUpperCase()} &bull; ${order.totalPrice?.toFixed(2)}
+            </div>
           </div>
         </div>
 
-        {/* Refund Notice */}
-        {order.isPaid && (
-          <div
-            style={{
-              padding: '12px 14px',
-              borderRadius: '4px',
-              backgroundColor: '#f0fdf4',
-              border: '1px solid #bbf7d0',
-              marginBottom: '18px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-            }}
-          >
-            <CheckCircle2 size={18} color="#16a34a" style={{ flexShrink: 0 }} />
-            <div style={{ fontSize: '0.82rem', color: '#166534' }}>
-              <strong>Demo Refund:</strong> Full payment of <strong>${order.totalPrice?.toFixed(2)}</strong> will be refunded to your {order.paymentMethod}.
-            </div>
-          </div>
-        )}
+        {/* Warning Policy Box */}
+        <div
+          style={{
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            border: '1px solid rgba(245, 158, 11, 0.25)',
+            borderRadius: 'var(--radius-md)',
+            padding: '12px 16px',
+            marginBottom: '20px',
+            fontSize: '0.82rem',
+            color: 'var(--text-body)',
+            lineHeight: 1.5,
+          }}
+        >
+          <strong>Refund Guarantee:</strong> Any paid amount will be credited back to your original payment method within 1-3 business days.
+        </div>
 
+        {/* Form */}
         <form onSubmit={handleCancelSubmit}>
-          <div style={{ marginBottom: '16px' }}>
-            <label style={{ fontSize: '0.86rem', fontWeight: 700, color: '#212121', display: 'block', marginBottom: '10px' }}>
-              Select Reason for Cancellation:
-            </label>
+          <div style={{ fontSize: '0.86rem', fontWeight: 700, marginBottom: '10px' }}>
+            Select Cancellation Reason:
+          </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {CANCELLATION_REASONS.map((r) => {
-                const Icon = r.icon;
-                const isSelected = selectedReason === r.id;
-                return (
-                  <label
-                    key={r.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      padding: '10px 12px',
-                      borderRadius: '4px',
-                      backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
-                      border: isSelected ? '1px solid #2874f0' : '1px solid #e2e8f0',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="cancel_reason"
-                      checked={isSelected}
-                      onChange={() => setSelectedReason(r.id)}
-                      style={{ accentColor: '#2874f0', cursor: 'pointer' }}
-                    />
-                    <Icon size={16} color={isSelected ? '#2874f0' : '#64748b'} />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.84rem', fontWeight: 600, color: isSelected ? '#2874f0' : '#212121' }}>
-                        {r.label}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
+            {CANCELLATION_REASONS.map((reason) => {
+              const IconComponent = reason.icon;
+              const isSelected = selectedReason === reason.id;
+              return (
+                <label
+                  key={reason.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    border: `1px solid ${isSelected ? 'var(--primary)' : 'var(--border-subtle)'}`,
+                    backgroundColor: isSelected ? 'rgba(99, 102, 241, 0.12)' : 'var(--bg-surface)',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="cancellationReason"
+                    value={reason.id}
+                    checked={isSelected}
+                    onChange={() => setSelectedReason(reason.id)}
+                    style={{ accentColor: 'var(--primary)' }}
+                  />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+                    <IconComponent size={16} color={isSelected ? 'var(--primary)' : 'var(--text-dim)'} />
+                    <div>
+                      <div style={{ fontSize: '0.86rem', fontWeight: isSelected ? 700 : 500, color: isSelected ? 'var(--text-main)' : 'var(--text-body)' }}>
+                        {reason.label}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#878787' }}>
-                        {r.desc}
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-dim)' }}>
+                        {reason.desc}
                       </div>
                     </div>
-                  </label>
-                );
-              })}
-            </div>
+                  </div>
+                </label>
+              );
+            })}
           </div>
 
-          <div className="form-group" style={{ marginBottom: '16px' }}>
+          <div className="form-group" style={{ marginBottom: '18px' }}>
             <label className="form-label">Additional Comments (Optional)</label>
             <textarea
               rows={2}
-              placeholder="Tell us what went wrong..."
+              className="form-control"
+              placeholder="Tell us how we can improve..."
               value={comments}
               onChange={(e) => setComments(e.target.value)}
-              className="form-control"
-              style={{ fontSize: '0.85rem' }}
+              style={{ resize: 'vertical' }}
             />
           </div>
 
-          <div
-            style={{
-              padding: '10px 12px',
-              borderRadius: '4px',
-              backgroundColor: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              marginBottom: '20px',
-            }}
-          >
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-                color: '#212121',
-                fontWeight: 600,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={restoreToCart}
-                onChange={(e) => setRestoreToCart(e.target.checked)}
-                style={{ width: '16px', height: '16px', accentColor: '#2874f0' }}
-              />
-              <span>Move items back to my active cart</span>
-            </label>
-          </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={restoreToCart}
+              onChange={(e) => setRestoreToCart(e.target.checked)}
+              style={{ accentColor: 'var(--primary)', width: '16px', height: '16px' }}
+            />
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: 600 }}>
+              Restore cancelled items back into my Shopping Bag
+            </span>
+          </label>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn btn-secondary"
-              style={{ flex: 1, borderRadius: '2px' }}
-            >
-              Keep My Order
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <button type="button" onClick={onClose} className="btn btn-secondary btn-sm" style={{ borderRadius: 'var(--radius-full)' }}>
+              Keep Order
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn btn-danger"
-              style={{ flex: 1, borderRadius: '2px', fontWeight: 700 }}
+              className="btn btn-danger btn-sm"
+              style={{ borderRadius: 'var(--radius-full)', fontWeight: 700 }}
             >
               {isSubmitting ? 'Cancelling...' : 'Confirm Cancellation'}
             </button>

@@ -12,18 +12,26 @@ import {
   Check,
   Save,
   XCircle,
+  Coins,
+  Sparkles,
+  Heart,
+  ShoppingCart,
+  ShieldCheck,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import OrderCancelModal from '../components/OrderCancelModal';
 
-const ProfilePage = ({ onOpenShop }) => {
+const ProfilePage = ({ onOpenShop, onViewProduct }) => {
   const { user, updateProfile } = useAuth();
+  const { wishlist, superCoins, addToCart } = useCart();
   const { addToast } = useToast();
 
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'settings'
+  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'wishlist' | 'settings'
   const [selectedOrderForCancel, setSelectedOrderForCancel] = useState(null);
 
   // Profile Edit State
@@ -74,300 +82,224 @@ const ProfilePage = ({ onOpenShop }) => {
     }
   };
 
-  const getStatusBadgeClass = (status) => {
-    switch (status) {
-      case 'Delivered':
-        return 'badge-success';
-      case 'Processing':
-        return 'badge-primary';
-      case 'Shipped':
-        return 'badge-warning';
-      case 'Cancelled':
-        return 'badge-sale';
-      default:
-        return 'badge-primary';
-    }
+  const handleOrderCancelledCallback = (updatedOrder) => {
+    setOrders((prev) =>
+      prev.map((o) => (o._id === updatedOrder._id ? updatedOrder : o))
+    );
   };
 
   return (
-    <div style={{ backgroundColor: '#f1f2f4', minHeight: '85vh', padding: '24px 0 50px' }}>
+    <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
       <div className="container">
-        {/* Header Profile Bar */}
+        {/* VIP User Header Banner */}
         <div
+          className="glass-card"
           style={{
-            backgroundColor: '#ffffff',
-            borderRadius: '4px',
-            border: '1px solid #e5e7eb',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-            padding: '24px 28px',
+            padding: '32px',
+            borderRadius: 'var(--radius-xl)',
+            marginBottom: '32px',
+            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%)',
+            border: '1px solid rgba(99, 102, 241, 0.25)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '20px',
-            marginBottom: '20px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            <img
-              src={user?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'}
-              alt={user?.name}
+            <div
               style={{
-                width: '64px',
-                height: '64px',
+                width: '74px',
+                height: '74px',
                 borderRadius: '50%',
-                border: '2px solid #2874f0',
-                objectFit: 'cover',
+                background: 'var(--primary-gradient)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '2rem',
+                fontWeight: 900,
+                boxShadow: '0 8px 24px rgba(99, 102, 241, 0.4)',
               }}
-            />
+            >
+              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+            </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#212121' }}>{user?.name}</h1>
-                <span className="badge badge-primary">{user?.role}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
+                <h1 style={{ fontSize: '1.6rem', fontWeight: 900 }}>{user?.name || 'Nexus Shopper'}</h1>
+                <span className="assured-badge" style={{ padding: '3px 8px', fontSize: '0.68rem' }}>
+                  <Sparkles size={11} /> VIP TIER
+                </span>
               </div>
-              <p style={{ fontSize: '0.86rem', color: '#64748b' }}>{user?.email}</p>
-              <p style={{ fontSize: '0.78rem', color: '#878787', marginTop: '2px' }}>
-                Member since {new Date(user?.createdAt || Date.now()).toLocaleDateString()}
-              </p>
+              <div style={{ fontSize: '0.86rem', color: 'var(--text-dim)' }}>
+                {user?.email} &bull; Member since 2026
+              </div>
             </div>
           </div>
 
-          {/* Tab Buttons */}
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button
-              onClick={() => setActiveTab('orders')}
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <div
+              className="glass-panel"
               style={{
-                padding: '8px 18px',
-                borderRadius: '4px',
-                border: 'none',
-                backgroundColor: activeTab === 'orders' ? '#2874f0' : '#ffffff',
-                color: activeTab === 'orders' ? '#ffffff' : '#212121',
-                fontWeight: 700,
-                fontSize: '0.86rem',
-                cursor: 'pointer',
+                padding: '12px 20px',
+                borderRadius: 'var(--radius-md)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+                gap: '12px',
               }}
             >
-              <Package size={16} />
-              <span>My Orders ({orders.length})</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('settings')}
-              style={{
-                padding: '8px 18px',
-                borderRadius: '4px',
-                border: 'none',
-                backgroundColor: activeTab === 'settings' ? '#2874f0' : '#ffffff',
-                color: activeTab === 'settings' ? '#ffffff' : '#212121',
-                fontWeight: 700,
-                fontSize: '0.86rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-              }}
-            >
-              <Edit2 size={16} />
-              <span>Profile Settings</span>
-            </button>
+              <Coins size={24} color="#f59e0b" />
+              <div>
+                <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: 700 }}>
+                  SuperCoins Balance
+                </div>
+                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f59e0b', fontFamily: 'var(--font-mono)' }}>
+                  {superCoins} Coins
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Main Tab Content */}
-        {activeTab === 'orders' && (
-          <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121', marginBottom: '16px' }}>
-              Order History & Tracking
-            </h2>
-
-            {loadingOrders ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {[1, 2].map((i) => (
-                  <div key={i} className="skeleton" style={{ height: '160px', borderRadius: '4px' }} />
-                ))}
-              </div>
-            ) : orders.length === 0 ? (
-              <div
+        {/* Tab Switcher */}
+        <div
+          className="glass-panel"
+          style={{
+            display: 'inline-flex',
+            padding: '4px',
+            borderRadius: 'var(--radius-full)',
+            gap: '4px',
+            marginBottom: '28px',
+          }}
+        >
+          {[
+            { id: 'orders', label: `My Orders (${orders.length})`, icon: Package },
+            { id: 'wishlist', label: `Saved Wishlist (${wishlist.length})`, icon: Heart },
+            { id: 'settings', label: 'Shipping & Profile', icon: User },
+          ].map((tab) => {
+            const IconComp = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
                 style={{
-                  backgroundColor: '#ffffff',
-                  padding: '50px 24px',
-                  textAlign: 'center',
-                  borderRadius: '4px',
-                  border: '1px solid #e5e7eb',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 18px',
+                  borderRadius: 'var(--radius-full)',
+                  border: 'none',
+                  backgroundColor: isActive ? 'var(--primary)' : 'transparent',
+                  color: isActive ? '#ffffff' : 'var(--text-body)',
+                  fontWeight: isActive ? 700 : 500,
+                  fontSize: '0.86rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
                 }}
               >
-                <Package size={44} color="#94a3b8" style={{ marginBottom: '14px' }} />
-                <h3 style={{ fontSize: '1.2rem', color: '#212121', marginBottom: '6px' }}>No orders placed yet</h3>
-                <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '18px' }}>
-                  Explore the catalog and make your first simulated purchase!
+                <IconComp size={15} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab 1: Orders */}
+        {activeTab === 'orders' && (
+          <div>
+            {loadingOrders ? (
+              <div className="skeleton" style={{ height: '300px', borderRadius: 'var(--radius-xl)' }} />
+            ) : orders.length === 0 ? (
+              <div className="glass-panel" style={{ padding: '50px 24px', textAlign: 'center', borderRadius: 'var(--radius-xl)' }}>
+                <Package size={48} color="var(--text-dim)" style={{ marginBottom: '14px' }} />
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '8px' }}>No Orders Yet</h3>
+                <p style={{ color: 'var(--text-body)', fontSize: '0.9rem', marginBottom: '20px' }}>
+                  Explore our exclusive catalog drops and place your first order.
                 </p>
-                <button onClick={onOpenShop} className="btn btn-primary btn-sm">
-                  Browse Products
+                <button onClick={onOpenShop} className="btn btn-primary btn-sm" style={{ borderRadius: 'var(--radius-full)' }}>
+                  Browse Catalog
                 </button>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {orders.map((order) => (
-                  <div
-                    key={order._id}
-                    style={{
-                      backgroundColor: '#ffffff',
-                      padding: '20px',
-                      borderRadius: '4px',
-                      border: '1px solid #e5e7eb',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                    }}
-                  >
-                    {/* Order Header */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: '12px',
-                        paddingBottom: '14px',
-                        borderBottom: '1px solid #f1f5f9',
-                        marginBottom: '16px',
-                      }}
-                    >
+                  <div key={order._id} className="glass-card" style={{ padding: '24px', borderRadius: 'var(--radius-lg)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.82rem', color: '#878787' }}>Order ID:</span>
-                          <strong style={{ fontSize: '0.92rem', color: '#212121' }}>#{order._id.substring(0, 10).toUpperCase()}...</strong>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                          ORDER REFERENCE
                         </div>
-                        <div style={{ fontSize: '0.78rem', color: '#878787' }}>
-                          Placed on {new Date(order.createdAt).toLocaleDateString()} at {new Date(order.createdAt).toLocaleTimeString()}
+                        <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>
+                          #{order._id.toUpperCase()}
+                        </div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
+                          Placed on {new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </div>
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span className={`badge ${getStatusBadgeClass(order.status)}`}>
+                        <span
+                          className="badge"
+                          style={{
+                            backgroundColor:
+                              order.status === 'Cancelled'
+                                ? 'rgba(244, 63, 94, 0.15)'
+                                : order.status === 'Delivered'
+                                ? 'rgba(16, 185, 129, 0.15)'
+                                : 'rgba(99, 102, 241, 0.15)',
+                            color:
+                              order.status === 'Cancelled'
+                                ? 'var(--accent-rose)'
+                                : order.status === 'Delivered'
+                                ? 'var(--accent-emerald)'
+                                : 'var(--primary)',
+                            fontSize: '0.8rem',
+                            padding: '4px 12px',
+                            borderRadius: 'var(--radius-full)',
+                          }}
+                        >
                           {order.status}
                         </span>
-                        {order.refundStatus === 'REFUNDED' && (
-                          <span className="badge badge-success" style={{ fontSize: '0.7rem' }}>
-                            ✓ REFUNDED
-                          </span>
-                        )}
-                        <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#212121' }}>
-                            ${order.totalPrice.toFixed(2)}
-                          </div>
-                          <div style={{ fontSize: '0.75rem', color: order.isPaid ? '#16a34a' : '#e11d48' }}>
-                            {order.isPaid ? `✓ Paid via ${order.paymentMethod}` : 'Payment Pending'}
-                          </div>
-                        </div>
 
                         {order.status !== 'Delivered' && order.status !== 'Cancelled' && (
                           <button
                             onClick={() => setSelectedOrderForCancel(order)}
                             className="btn btn-danger btn-sm"
-                            style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '2px' }}
+                            style={{ borderRadius: 'var(--radius-full)' }}
                           >
-                            <XCircle size={14} />
-                            <span>Cancel Order</span>
+                            Cancel
                           </button>
                         )}
                       </div>
                     </div>
 
-                    {/* If cancelled, show reason banner */}
-                    {order.status === 'Cancelled' && (
-                      <div
-                        style={{
-                          padding: '10px 14px',
-                          borderRadius: '4px',
-                          backgroundColor: '#fff1f2',
-                          border: '1px solid #fecdd3',
-                          marginBottom: '14px',
-                          fontSize: '0.82rem',
-                        }}
-                      >
-                        <strong style={{ color: '#e11d48' }}>Cancellation Reason:</strong>{' '}
-                        <span>{order.cancellationReason || 'Requested by customer'}</span>
-                        {order.cancellationComments && (
-                          <div style={{ color: '#64748b', fontSize: '0.75rem', marginTop: '2px' }}>
-                            Note: "{order.cancellationComments}"
+                    {/* Order Items */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid var(--border-subtle)', borderBottom: '1px solid var(--border-subtle)', padding: '14px 0', margin: '14px 0' }}>
+                      {order.orderItems?.map((it, idx) => (
+                        <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <img src={it.image} alt={it.title} style={{ width: '42px', height: '42px', objectFit: 'contain', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)' }} />
+                            <div>
+                              <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>{it.title}</div>
+                              <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>Quantity: {it.qty}</div>
+                            </div>
                           </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Tracking Timeline */}
-                    <div
-                      style={{
-                        backgroundColor: '#f8fafc',
-                        padding: '12px 16px',
-                        borderRadius: '4px',
-                        marginBottom: '16px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        border: '1px solid #f1f5f9',
-                      }}
-                    >
-                      {[
-                        { step: 'Order Placed', done: true },
-                        { step: 'Payment Confirmed', done: order.isPaid },
-                        { step: 'Processing', done: order.status === 'Processing' || order.status === 'Shipped' || order.status === 'Delivered' },
-                        { step: 'Delivered', done: order.status === 'Delivered' },
-                      ].map((st, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <CheckCircle2
-                            size={16}
-                            color={st.done ? '#16a34a' : '#cbd5e1'}
-                          />
-                          <span style={{ fontSize: '0.8rem', color: st.done ? '#212121' : '#878787', fontWeight: st.done ? 700 : 400 }}>
-                            {st.step}
-                          </span>
+                          <div style={{ fontWeight: 800, fontSize: '0.94rem', fontFamily: 'var(--font-heading)' }}>
+                            ${(it.price * it.qty).toFixed(2)}
+                          </div>
                         </div>
                       ))}
                     </div>
 
-                    {/* Order Items */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {order.orderItems.map((item, idx) => (
-                        <div
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '12px',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <img
-                              src={item.image}
-                              alt={item.title}
-                              style={{
-                                width: '44px',
-                                height: '44px',
-                                borderRadius: '4px',
-                                objectFit: 'contain',
-                                backgroundColor: '#f8fafc',
-                                padding: '2px',
-                              }}
-                            />
-                            <div>
-                              <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#212121' }}>
-                                {item.title}
-                              </div>
-                              <div style={{ fontSize: '0.78rem', color: '#878787' }}>
-                                Qty: {item.qty} × ${item.price.toFixed(2)}
-                              </div>
-                            </div>
-                          </div>
-                          <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#212121' }}>
-                            ${(item.qty * item.price).toFixed(2)}
-                          </div>
-                        </div>
-                      ))}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ fontSize: '0.84rem', color: 'var(--text-body)' }}>
+                        Delivery to: <strong>{order.shippingAddress?.fullName}</strong> ({order.shippingAddress?.city})
+                      </div>
+                      <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--primary)' }}>
+                        Total: ${order.totalPrice?.toFixed(2)}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -376,132 +308,99 @@ const ProfilePage = ({ onOpenShop }) => {
           </div>
         )}
 
-        {/* Settings / Edit Profile Tab */}
+        {/* Tab 2: Wishlist */}
+        {activeTab === 'wishlist' && (
+          <div>
+            {wishlist.length === 0 ? (
+              <div className="glass-panel" style={{ padding: '50px 24px', textAlign: 'center', borderRadius: 'var(--radius-xl)' }}>
+                <Heart size={48} color="var(--text-dim)" style={{ marginBottom: '14px' }} />
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '8px' }}>Your Wishlist is Empty</h3>
+                <p style={{ color: 'var(--text-body)', fontSize: '0.9rem', marginBottom: '20px' }}>
+                  Tap the heart icon on any product card to save it for later.
+                </p>
+                <button onClick={onOpenShop} className="btn btn-primary btn-sm" style={{ borderRadius: 'var(--radius-full)' }}>
+                  Discover Items
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' }}>
+                {wishlist.map((productId) => (
+                  <div key={productId} className="glass-card" style={{ padding: '20px', borderRadius: 'var(--radius-lg)', textAlign: 'center' }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginBottom: '8px', fontFamily: 'var(--font-mono)' }}>
+                      ID: {productId}
+                    </div>
+                    <button
+                      onClick={() => onViewProduct && onViewProduct(productId)}
+                      className="btn btn-primary btn-sm"
+                      style={{ borderRadius: 'var(--radius-full)', width: '100%' }}
+                    >
+                      View Product
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab 3: Settings */}
         {activeTab === 'settings' && (
-          <div
-            style={{
-              backgroundColor: '#ffffff',
-              borderRadius: '4px',
-              border: '1px solid #e5e7eb',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-              padding: '28px',
-              maxWidth: '640px',
-            }}
-          >
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#212121', marginBottom: '18px' }}>
-              Account & Default Shipping Details
+          <div className="glass-panel" style={{ padding: '32px', borderRadius: 'var(--radius-xl)', maxWidth: '640px' }}>
+            <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '20px' }}>
+              Personal Details &amp; Default Shipping Address
             </h2>
 
             <form onSubmit={handleProfileSave}>
               <div className="form-group">
                 <label className="form-label">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="form-control"
-                />
+                <input type="text" className="form-control" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
 
               <div className="form-group">
                 <label className="form-label">Phone Number</label>
-                <input
-                  type="text"
-                  placeholder="+1 (555) 000-0000"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="form-control"
-                />
+                <input type="text" className="form-control" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
 
-              <div style={{ borderTop: '1px solid #f1f5f9', margin: '20px 0', paddingTop: '16px' }}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '12px', color: '#212121' }}>
-                  Default Delivery Address
-                </h3>
+              <div className="form-group">
+                <label className="form-label">Street Address</label>
+                <input type="text" className="form-control" value={street} onChange={(e) => setStreet(e.target.value)} />
+              </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                 <div className="form-group">
-                  <label className="form-label">Street Address</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 100 Main St, Apt 4B"
-                    value={street}
-                    onChange={(e) => setStreet(e.target.value)}
-                    className="form-control"
-                  />
+                  <label className="form-label">City</label>
+                  <input type="text" className="form-control" value={city} onChange={(e) => setCity(e.target.value)} />
                 </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">City</label>
-                    <input
-                      type="text"
-                      placeholder="Seattle"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="form-control"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">State / Province</label>
-                    <input
-                      type="text"
-                      placeholder="WA"
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
-                      className="form-control"
-                    />
-                  </div>
+                <div className="form-group">
+                  <label className="form-label">State</label>
+                  <input type="text" className="form-control" value={state} onChange={(e) => setState(e.target.value)} />
                 </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">Postal / Zip Code</label>
-                    <input
-                      type="text"
-                      placeholder="98101"
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                      className="form-control"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Country</label>
-                    <input
-                      type="text"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      className="form-control"
-                    />
-                  </div>
+                <div className="form-group">
+                  <label className="form-label">ZIP Code</label>
+                  <input type="text" className="form-control" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={updating}
-                className="btn btn-primary"
-                style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', borderRadius: '2px', fontWeight: 700 }}
-              >
-                <Save size={16} />
-                <span>{updating ? 'Saving...' : 'Save Profile Changes'}</span>
+              <div className="form-group" style={{ marginBottom: '24px' }}>
+                <label className="form-label">Country</label>
+                <input type="text" className="form-control" value={country} onChange={(e) => setCountry(e.target.value)} />
+              </div>
+
+              <button type="submit" disabled={updating} className="btn btn-primary btn-lg" style={{ borderRadius: 'var(--radius-full)' }}>
+                {updating ? 'Saving...' : 'Save Profile Changes'}
               </button>
             </form>
           </div>
         )}
+      </div>
 
-        {/* Order Cancellation Modal */}
+      {selectedOrderForCancel && (
         <OrderCancelModal
           order={selectedOrderForCancel}
-          isOpen={!!selectedOrderForCancel}
           onClose={() => setSelectedOrderForCancel(null)}
-          onOrderCancelled={(updatedOrder) => {
-            setOrders((prev) =>
-              prev.map((o) => (o._id === updatedOrder._id ? updatedOrder : o))
-            );
-          }}
+          onOrderCancelled={handleOrderCancelledCallback}
         />
-      </div>
+      )}
     </div>
   );
 };
