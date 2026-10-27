@@ -30,13 +30,55 @@ if (process.env.NODE_ENV !== 'test') {
   });
 }
 
-// Middleware
+const {
+  helmetMiddleware,
+  apiLimiter,
+  authLimiter,
+  sanitizeInput,
+} = require('./middleware/security');
+
+// Disable X-Powered-By header to prevent fingerprinting
+app.disable('x-powered-by');
+
+// Security Headers
+app.use(helmetMiddleware);
+
+// CORS configuration - dynamic origin matching and credential support
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5000',
+];
+if (process.env.CLIENT_URL) {
+  allowedOrigins.push(process.env.CLIENT_URL);
+}
+
 app.use(cors({
-  origin: '*',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+      callback(null, true);
+    } else {
+      callback(new Error('Blocked by CORS policy'));
+    }
+  },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-test-rate-limit'],
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+// Body parser with strict payload size limits to prevent volumetric attacks
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+
+// Input sanitization against NoSQL injection
+app.use(sanitizeInput);
+
+// Rate limiting on API and Auth routes
+app.use('/api', apiLimiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }

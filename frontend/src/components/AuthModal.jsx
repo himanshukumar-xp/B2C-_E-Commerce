@@ -40,6 +40,10 @@ const AuthModal = ({ isOpen, onClose }) => {
         setErrorMessage('All fields are required');
         return;
       }
+      if (formData.password.length < 6) {
+        setErrorMessage('Password must be at least 6 characters');
+        return;
+      }
       const res = await register(
         formData.name,
         formData.email,

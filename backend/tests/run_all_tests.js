@@ -6,6 +6,8 @@ const tests = [
   'phase2_api.test.js',
   'phase4_5_products_orders.test.js',
   'phase6_checkout_payment.test.js',
+  'cancellation.test.js',
+  'security.test.js',
 ];
 
 console.log('🚀 ========================================================');

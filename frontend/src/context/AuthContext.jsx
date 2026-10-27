@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const AuthContext = createContext();
 
@@ -8,28 +8,45 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
       const stored = localStorage.getItem('nexus_user');
-      return stored ? JSON.parse(stored) : null;
+      if (!stored) return null;
+      const parsed = JSON.parse(stored);
+      // Basic sanity check on stored object
+      if (parsed && typeof parsed === 'object' && parsed.token) {
+        return parsed;
+      }
+      localStorage.removeItem('nexus_user');
+      return null;
     } catch (e) {
+      localStorage.removeItem('nexus_user');
       return null;
     }
   });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (user) {
+    if (user && user.token) {
       localStorage.setItem('nexus_user', JSON.stringify(user));
     } else {
       localStorage.removeItem('nexus_user');
     }
   }, [user]);
 
+  const logout = useCallback(() => {
+    setUser(null);
+    localStorage.removeItem('nexus_user');
+  }, []);
+
   const login = async (email, password) => {
+    if (!email || !password) {
+      return { success: false, message: 'Please provide both email and password' };
+    }
+
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: String(email).trim(), password: String(password) }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -45,12 +62,24 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password, role = 'customer') => {
+    if (!name || !email || !password) {
+      return { success: false, message: 'Please provide name, email, and password' };
+    }
+    if (password.length < 6) {
+      return { success: false, message: 'Password must be at least 6 characters long' };
+    }
+
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({
+          name: String(name).trim(),
+          email: String(email).trim(),
+          password: String(password),
+          role: role === 'seller' ? 'seller' : 'customer',
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -77,6 +106,13 @@ export const AuthProvider = ({ children }) => {
         },
         body: JSON.stringify(profileData),
       });
+
+      if (res.status === 401) {
+        // Expired or invalid token - automatically log out
+        logout();
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.message || 'Profile update failed');
@@ -88,11 +124,6 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('nexus_user');
   };
 
   return (

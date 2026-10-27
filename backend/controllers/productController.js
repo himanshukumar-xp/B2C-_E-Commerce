@@ -1,19 +1,25 @@
+const mongoose = require('mongoose');
 const Product = require('../models/Product');
+const { escapeRegex } = require('../middleware/security');
 
 // @desc    Fetch all products with multi-attribute filtering, search, sorting & pagination
 // @route   GET /api/products
 // @access  Public
 const getProducts = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 24;
+    const rawPage = parseInt(req.query.page);
+    const page = !isNaN(rawPage) && rawPage > 0 ? rawPage : 1;
+
+    const rawLimit = parseInt(req.query.limit);
+    const limit = !isNaN(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 24;
     const skip = (page - 1) * limit;
 
     const query = {};
 
-    // 1. Keyword Search across title, brand, description, and category
-    if (req.query.keyword && req.query.keyword.trim() !== '') {
-      const keywordRegex = { $regex: req.query.keyword.trim(), $options: 'i' };
+    // 1. Keyword Search across title, brand, description, and category (protected against ReDoS)
+    if (typeof req.query.keyword === 'string' && req.query.keyword.trim() !== '') {
+      const safeKeyword = escapeRegex(req.query.keyword.trim());
+      const keywordRegex = { $regex: safeKeyword, $options: 'i' };
       query.$or = [
         { title: keywordRegex },
         { brand: keywordRegex },
@@ -22,21 +28,32 @@ const getProducts = async (req, res) => {
       ];
     }
 
-    // 2. Category Filter
-    if (req.query.category && req.query.category !== 'All' && req.query.category !== 'all') {
-      query.category = { $regex: `^${req.query.category.trim()}$`, $options: 'i' };
+    // 2. Category Filter (protected against ReDoS)
+    if (
+      typeof req.query.category === 'string' &&
+      req.query.category.trim() !== '' &&
+      req.query.category.toLowerCase() !== 'all'
+    ) {
+      const safeCategory = escapeRegex(req.query.category.trim());
+      query.category = { $regex: `^${safeCategory}$`, $options: 'i' };
     }
 
-    // 3. Price Range Filter
-    if (req.query.minPrice || req.query.maxPrice) {
-      query.price = {};
-      if (req.query.minPrice) query.price.$gte = Number(req.query.minPrice);
-      if (req.query.maxPrice) query.price.$lte = Number(req.query.maxPrice);
+    // 3. Price Range Filter with number validation
+    const minPrice = Number(req.query.minPrice);
+    const maxPrice = Number(req.query.maxPrice);
+    if (!isNaN(minPrice) && minPrice >= 0) {
+      query.price = query.price || {};
+      query.price.$gte = minPrice;
+    }
+    if (!isNaN(maxPrice) && maxPrice >= 0) {
+      query.price = query.price || {};
+      query.price.$lte = maxPrice;
     }
 
-    // 4. Rating Filter
-    if (req.query.rating) {
-      query.rating = { $gte: Number(req.query.rating) };
+    // 4. Rating Filter with 0-5 range check
+    const ratingVal = Number(req.query.rating);
+    if (!isNaN(ratingVal) && ratingVal >= 0 && ratingVal <= 5) {
+      query.rating = { $gte: ratingVal };
     }
 
     // 5. In Stock Only
@@ -97,7 +114,7 @@ const getCategories = async (req, res) => {
       { $sort: { _id: 1 } },
     ]);
 
-    const formatted = categoriesWithCount.map(c => ({
+    const formatted = categoriesWithCount.map((c) => ({
       name: c._id,
       count: c.count,
       image: c.sampleImage,
@@ -126,6 +143,10 @@ const getFeaturedProducts = async (req, res) => {
 // @access  Public
 const getProductById = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID format' });
+    }
+
     const product = await Product.findById(req.params.id).populate('user', 'name email avatar');
     if (product) {
       res.json({ success: true, product });
@@ -139,7 +160,7 @@ const getProductById = async (req, res) => {
 
 // @desc    Create / Add a new product
 // @route   POST /api/products
-// @access  Private (Any logged-in user can sell/add products)
+// @access  Private (Logged-in user can sell/add products)
 const createProduct = async (req, res) => {
   try {
     const {
@@ -162,21 +183,58 @@ const createProduct = async (req, res) => {
       });
     }
 
-    const defaultImages = images && images.length > 0
-      ? images
-      : ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80'];
+    const numPrice = Number(price);
+    if (isNaN(numPrice) || numPrice < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Price must be a non-negative number',
+      });
+    }
+
+    const numDiscount = discountPrice !== undefined ? Number(discountPrice) : 0;
+    if (isNaN(numDiscount) || numDiscount < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Discount price must be a non-negative number',
+      });
+    }
+
+    const numStock = stock !== undefined ? Number(stock) : 10;
+    if (isNaN(numStock) || numStock < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Stock must be a non-negative number',
+      });
+    }
+
+    const safeTitle = String(title).slice(0, 200).trim();
+    const safeDesc = String(description).slice(0, 5000).trim();
+    const safeCategory = String(category).slice(0, 100).trim();
+    const safeBrand = brand ? String(brand).slice(0, 100).trim() : 'Nexus Originals';
+
+    const defaultImages =
+      Array.isArray(images) && images.length > 0
+        ? images.slice(0, 10).map((img) => String(img).trim())
+        : ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80'];
+
+    const safeSpecs = Array.isArray(specs)
+      ? specs.slice(0, 20).map((s) => ({
+          key: String(s.key || '').slice(0, 50),
+          value: String(s.value || '').slice(0, 100),
+        }))
+      : [];
 
     const product = new Product({
       user: req.user._id,
-      title,
-      description,
-      price: Number(price),
-      discountPrice: discountPrice ? Number(discountPrice) : 0,
-      category,
-      brand: brand || 'Nexus Originals',
-      stock: stock !== undefined ? Number(stock) : 10,
+      title: safeTitle,
+      description: safeDesc,
+      price: numPrice,
+      discountPrice: numDiscount,
+      category: safeCategory,
+      brand: safeBrand,
+      stock: Math.floor(numStock),
       images: defaultImages,
-      specs: specs || [],
+      specs: safeSpecs,
       isFeatured: Boolean(isFeatured),
     });
 
@@ -196,6 +254,10 @@ const createProduct = async (req, res) => {
 // @access  Private (Owner or Admin)
 const updateProduct = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID format' });
+    }
+
     const product = await Product.findById(req.params.id);
 
     if (!product) {
@@ -223,16 +285,50 @@ const updateProduct = async (req, res) => {
       isFeatured,
     } = req.body;
 
-    if (title) product.title = title;
-    if (description) product.description = description;
-    if (price !== undefined) product.price = Number(price);
-    if (discountPrice !== undefined) product.discountPrice = Number(discountPrice);
-    if (category) product.category = category;
-    if (brand) product.brand = brand;
-    if (stock !== undefined) product.stock = Number(stock);
-    if (images && images.length > 0) product.images = images;
-    if (specs) product.specs = specs;
-    if (isFeatured !== undefined) product.isFeatured = Boolean(isFeatured);
+    if (title !== undefined) product.title = String(title).slice(0, 200).trim();
+    if (description !== undefined) product.description = String(description).slice(0, 5000).trim();
+
+    if (price !== undefined) {
+      const p = Number(price);
+      if (isNaN(p) || p < 0) {
+        return res.status(400).json({ success: false, message: 'Price must be a non-negative number' });
+      }
+      product.price = p;
+    }
+
+    if (discountPrice !== undefined) {
+      const dp = Number(discountPrice);
+      if (isNaN(dp) || dp < 0) {
+        return res.status(400).json({ success: false, message: 'Discount price must be a non-negative number' });
+      }
+      product.discountPrice = dp;
+    }
+
+    if (category !== undefined) product.category = String(category).slice(0, 100).trim();
+    if (brand !== undefined) product.brand = String(brand).slice(0, 100).trim();
+
+    if (stock !== undefined) {
+      const s = Number(stock);
+      if (isNaN(s) || s < 0) {
+        return res.status(400).json({ success: false, message: 'Stock must be a non-negative number' });
+      }
+      product.stock = Math.floor(s);
+    }
+
+    if (Array.isArray(images) && images.length > 0) {
+      product.images = images.slice(0, 10).map((img) => String(img).trim());
+    }
+
+    if (Array.isArray(specs)) {
+      product.specs = specs.slice(0, 20).map((s) => ({
+        key: String(s.key || '').slice(0, 50),
+        value: String(s.value || '').slice(0, 100),
+      }));
+    }
+
+    if (isFeatured !== undefined) {
+      product.isFeatured = Boolean(isFeatured);
+    }
 
     const updatedProduct = await product.save();
     res.json({
@@ -250,6 +346,10 @@ const updateProduct = async (req, res) => {
 // @access  Private (Owner or Admin)
 const deleteProduct = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID format' });
+    }
+
     const product = await Product.findById(req.params.id);
 
     if (!product) {
@@ -276,7 +376,22 @@ const deleteProduct = async (req, res) => {
 // @access  Private
 const createProductReview = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID format' });
+    }
+
     const { rating, comment } = req.body;
+    const numRating = Number(rating);
+
+    if (isNaN(numRating) || numRating < 1 || numRating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Rating must be a number between 1 and 5',
+      });
+    }
+
+    const safeComment = comment ? String(comment).slice(0, 1000).trim() : '';
+
     const product = await Product.findById(req.params.id);
 
     if (!product) {
@@ -284,7 +399,7 @@ const createProductReview = async (req, res) => {
     }
 
     const alreadyReviewed = product.reviews.find(
-      r => r.user.toString() === req.user._id.toString()
+      (r) => r.user.toString() === req.user._id.toString()
     );
 
     if (alreadyReviewed) {
@@ -296,8 +411,8 @@ const createProductReview = async (req, res) => {
 
     const review = {
       name: req.user.name,
-      rating: Number(rating),
-      comment,
+      rating: numRating,
+      comment: safeComment,
       user: req.user._id,
     };
 

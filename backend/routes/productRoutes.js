@@ -11,6 +11,7 @@ const {
   createProductReview,
 } = require('../controllers/productController');
 const { protect } = require('../middleware/authMiddleware');
+const { validateObjectId } = require('../middleware/security');
 
 router.route('/')
   .get(getProducts)
@@ -20,11 +21,11 @@ router.get('/categories', getCategories);
 router.get('/featured', getFeaturedProducts);
 
 router.route('/:id')
-  .get(getProductById)
-  .put(protect, updateProduct)
-  .delete(protect, deleteProduct);
+  .get(validateObjectId('id'), getProductById)
+  .put(protect, validateObjectId('id'), updateProduct)
+  .delete(protect, validateObjectId('id'), deleteProduct);
 
 router.route('/:id/reviews')
-  .post(protect, createProductReview);
+  .post(protect, validateObjectId('id'), createProductReview);
 
 module.exports = router;

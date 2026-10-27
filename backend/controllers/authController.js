@@ -1,6 +1,9 @@
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 
+// Email regex pattern for validation
+const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
+
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
@@ -8,14 +11,47 @@ const registerUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    if (!name || !email || !password) {
+    // Type validation
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and password must be valid strings',
+      });
+    }
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanName || !cleanEmail || !password) {
       return res.status(400).json({
         success: false,
         message: 'Please provide name, email, and password',
       });
     }
 
-    const userExists = await User.findOne({ email: email.toLowerCase() });
+    // Format and length validations
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address',
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long',
+      });
+    }
+
+    if (password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password cannot exceed 128 characters',
+      });
+    }
+
+    const userExists = await User.findOne({ email: cleanEmail });
     if (userExists) {
       return res.status(400).json({
         success: false,
@@ -23,11 +59,14 @@ const registerUser = async (req, res) => {
       });
     }
 
+    // Security: Enforce strict role assignment - Public registration CANNOT grant 'admin' privileges
+    const assignedRole = role === 'seller' ? 'seller' : 'customer';
+
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: cleanName,
+      email: cleanEmail,
       password,
-      role: role && ['customer', 'admin', 'seller'].includes(role) ? role : 'customer',
+      role: assignedRole,
     });
 
     res.status(201).json({
@@ -56,14 +95,23 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide valid email and password strings',
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail || !password) {
       return res.status(400).json({
         success: false,
         message: 'Please provide both email and password',
       });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: cleanEmail });
 
     if (user && (await user.matchPassword(password))) {
       res.json({
@@ -114,42 +162,84 @@ const updateUserProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
 
-    if (user) {
-      user.name = req.body.name || user.name;
-      user.email = req.body.email ? req.body.email.toLowerCase() : user.email;
-      user.avatar = req.body.avatar || user.avatar;
-      user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
-
-      if (req.body.address) {
-        user.address = {
-          ...user.address.toObject(),
-          ...req.body.address,
-        };
-      }
-
-      if (req.body.password) {
-        user.password = req.body.password;
-      }
-
-      const updatedUser = await user.save();
-
-      res.json({
-        success: true,
-        message: 'Profile updated successfully',
-        user: {
-          _id: updatedUser._id,
-          name: updatedUser.name,
-          email: updatedUser.email,
-          role: updatedUser.role,
-          avatar: updatedUser.avatar,
-          phone: updatedUser.phone,
-          address: updatedUser.address,
-          token: generateToken(updatedUser._id),
-        },
-      });
-    } else {
-      res.status(404).json({ success: false, message: 'User not found' });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
     }
+
+    if (req.body.name && typeof req.body.name === 'string') {
+      user.name = req.body.name.trim();
+    }
+
+    if (req.body.email && typeof req.body.email === 'string') {
+      const newEmail = req.body.email.trim().toLowerCase();
+      if (!EMAIL_REGEX.test(newEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide a valid email address',
+        });
+      }
+      if (newEmail !== user.email) {
+        const emailTaken = await User.findOne({ email: newEmail, _id: { $ne: user._id } });
+        if (emailTaken) {
+          return res.status(400).json({
+            success: false,
+            message: 'Email is already in use by another account',
+          });
+        }
+        user.email = newEmail;
+      }
+    }
+
+    if (req.body.avatar && typeof req.body.avatar === 'string') {
+      user.avatar = req.body.avatar.trim();
+    }
+
+    if (req.body.phone !== undefined) {
+      user.phone = String(req.body.phone).trim();
+    }
+
+    if (req.body.address && typeof req.body.address === 'object') {
+      user.address = {
+        street: req.body.address.street !== undefined ? String(req.body.address.street).trim() : user.address.street,
+        city: req.body.address.city !== undefined ? String(req.body.address.city).trim() : user.address.city,
+        state: req.body.address.state !== undefined ? String(req.body.address.state).trim() : user.address.state,
+        postalCode: req.body.address.postalCode !== undefined ? String(req.body.address.postalCode).trim() : user.address.postalCode,
+        country: req.body.address.country !== undefined ? String(req.body.address.country).trim() : user.address.country,
+      };
+    }
+
+    if (req.body.password) {
+      if (typeof req.body.password !== 'string' || req.body.password.length < 6) {
+        return res.status(400).json({
+          success: false,
+          message: 'Password must be at least 6 characters long',
+        });
+      }
+      if (req.body.password.length > 128) {
+        return res.status(400).json({
+          success: false,
+          message: 'Password cannot exceed 128 characters',
+        });
+      }
+      user.password = req.body.password;
+    }
+
+    const updatedUser = await user.save();
+
+    res.json({
+      success: true,
+      message: 'Profile updated successfully',
+      user: {
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        avatar: updatedUser.avatar,
+        phone: updatedUser.phone,
+        address: updatedUser.address,
+        token: generateToken(updatedUser._id),
+      },
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
