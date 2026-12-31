@@ -67,28 +67,161 @@ frontend/
 
 ## Running it locally
 
-You need Node.js and npm. MongoDB is not required because of the embedded database
-(first run may download the MongoDB binary, so keep internet on for the first run).
+Follow these steps in order. It works on Windows, macOS and Linux.
+
+### 1. Install the tools you need
+
+- Git — https://git-scm.com/downloads
+- Node.js 20.19 or newer, or 22.12 or newer (22 LTS is a safe choice; this was
+  developed on Node 24). Vite 8 needs this, older Node versions will fail.
+- npm comes with Node.js, you don't need to install it separately.
+
+Check them from a terminal:
+
+```bash
+git --version
+node --version
+npm --version
+```
+
+MongoDB is **not** required. The backend starts its own local database using
+`mongodb-memory-server`. The first run downloads the MongoDB binary, so keep an
+internet connection while you do the first setup. After that it is cached.
+
+### 2. Get the code
 
 ```bash
 git clone https://github.com/himanshukumar-xp/B2C-_E-Commerce.git
 cd B2C-_E-Commerce
+```
 
+No Git? Open the repo on GitHub, click **Code → Download ZIP**, unzip it, and open
+the unzipped folder in your terminal.
+
+### 3. Install dependencies (3 folders — don't skip any)
+
+This project has three `package.json` files, so dependencies must be installed in
+the root folder, in `backend/` and in `frontend/`. Missing one of them is the most
+common reason the server fails to start with "Cannot find module" errors.
+
+From the project root folder:
+
+```bash
 npm install
 npm install --prefix backend
 npm install --prefix frontend
-
-# create backend/.env from the example file, then edit it if needed
-# Windows:  copy backend\.env.example backend\.env
-# macOS/Linux: cp backend/.env.example backend/.env
-
-npm run seed   # optional - fills demo data (also happens automatically if the catalog is empty)
-npm run dev    # runs backend and frontend together
 ```
 
-Open http://localhost:5173 for the store and http://localhost:5000/api/health to check the API.
+### 4. Create the backend settings file
 
-> Note: `npm run seed` deletes existing users, products and orders first.
+The backend reads its settings from `backend/.env`. Create it from the example file:
+
+```bash
+# Windows (PowerShell or Command Prompt)
+copy backend\.env.example backend\.env
+
+# macOS / Linux
+cp backend/.env.example backend/.env
+```
+
+The example values work as-is for local running:
+
+```ini
+PORT=5000
+NODE_ENV=development
+JWT_SECRET=your_jwt_secret_key_here
+MONGO_URI=embedded
+```
+
+- Keep `MONGO_URI=embedded` for local running (uses the built-in database).
+  Only change it if you want to use your own MongoDB, for example an Atlas connection string.
+- Keep `PORT=5000`. The frontend is set to call `http://localhost:5000` directly in
+  the source code, so changing the port will break the storefront until those URLs
+  are updated too.
+- You can change `JWT_SECRET` to any random text. If you edit `.env` later, restart
+  the backend so the new values are picked up.
+
+No frontend `.env` file is needed for local running.
+
+### 5. (Optional) Add demo data
+
+```bash
+npm run seed
+```
+
+This creates the demo admin/customer accounts, 12 products and one demo order.
+
+You can skip this step: when the backend starts and finds no products, it adds the
+same demo data automatically.
+
+> Warning: `npm run seed` deletes all existing users, products and orders first
+> and then adds the demo data back.
+
+### 6. Start the app
+
+Option A — everything together (one terminal, from the project root):
+
+```bash
+npm run dev
+```
+
+This runs the backend and the frontend at the same time.
+
+Option B — backend and frontend in separate terminals:
+
+```bash
+# terminal 1 (from the project root)
+npm run dev:backend
+
+# terminal 2 (from the project root)
+npm run dev:frontend
+```
+
+Keep the terminal(s) open while you use the site, and press `Ctrl+C` to stop.
+The first backend start can take a minute because it starts the local database
+and, if the catalog is empty, seeds the demo data.
+
+### 7. Open the site and check it works
+
+| Page | Address |
+| --- | --- |
+| Store | http://localhost:5173 |
+| API health check | http://localhost:5000/api/health |
+
+The health check should return JSON like `"status": "success"` with the message
+"Nexus E-Commerce API is running smoothly".
+
+Then sign in with a demo account (see below), or register a new account from the
+login modal. The demo payment card is on the checkout page — use its
+"Autofill demo card" button, nothing is really charged.
+
+Local data is stored by the embedded database in `backend/data/db/`, so your
+registered users and orders normally survive restarts. That folder is in
+`.gitignore` and is not committed to Git.
+
+### Running a production build locally (optional)
+
+```bash
+npm run build --prefix frontend   # creates frontend/dist
+npm run preview --prefix frontend # serves the build, address shown in terminal (default http://localhost:4173)
+```
+
+Note the preview/production frontend still calls `http://localhost:5000`, so the
+backend must be running locally too.
+
+### Common first-run problems
+
+- `Cannot find module 'express'` / `'concurrently'` / `'vite'` — dependencies were
+  only installed in one folder. Re-run step 3.
+- `EADDRINUSE: address already in use ... 5000` or `5173` — another process (or an
+  old terminal running this app) is using the port. Close that terminal/process
+  and start again.
+- Store page opens but shows no products — the backend isn't running, or this is
+  its very first start and it is still seeding. Check http://localhost:5000/api/health
+  in the browser, then refresh the store. If the catalog is still empty, run `npm run seed`.
+- Nothing loads and the API health check fails — make sure you created `backend/.env`
+  (step 4) and that the backend terminal shows no error.
+- Changed `.env` but nothing changed — restart the backend terminal (`Ctrl+C`, then run again).
 
 ## Demo accounts
 
@@ -173,8 +306,12 @@ Frontend scripts (in `frontend/`): `npm run dev`, `npm run build`, `npm run prev
 
 ## Troubleshooting
 
+See "Common first-run problems" in the setup section above. In short:
+
 - Page loads but no products: start the backend too (`npm run dev` from the root does both),
   and check http://localhost:5000/api/health.
-- Port already in use: close the other process or change `PORT` in `backend/.env` (backend)
-  / use a different Vite port (frontend).
+- `Cannot find module ...`: dependencies were not installed in every folder — re-run step 3 of the setup.
+- Port already in use: close the other process using 5000/5173 and start again. If you change
+  `PORT` in `backend/.env`, the frontend (which calls port 5000) will also need its URLs updated.
 - Empty catalog after a restart with the in-memory fallback database: run `npm run seed`.
+- Edited `backend/.env`: restart the backend so the new values are used.
