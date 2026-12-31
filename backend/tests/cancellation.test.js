@@ -32,9 +32,9 @@ const makeRequest = (options, postData = null) => {
 };
 
 async function runCancellationTest() {
-  console.log('🧪 =========================================================');
-  console.log('🧪 RUNNING TEST: Order Cancellation with Reasons & Restoring');
-  console.log('🧪 =========================================================');
+  console.log('=========================================================');
+  console.log('RUNNING TEST: Order Cancellation with Reasons & Restoring');
+  console.log('=========================================================');
 
   let server;
   const testPort = 5995;
@@ -128,7 +128,7 @@ async function runCancellationTest() {
     if (stockAfterPayment !== initialStock - 2) {
       throw new Error(`Stock was not decremented properly: ${stockAfterPayment}`);
     }
-    console.log(`✅ Stock decremented from ${initialStock} to ${stockAfterPayment}.`);
+    console.log(`Stock decremented from ${initialStock} to ${stockAfterPayment}.`);
 
     // 4. Test Order Cancellation
     console.log('▶ Step 3: Cancelling order with reason & refund options...');
@@ -156,7 +156,7 @@ async function runCancellationTest() {
     if (cancelRes.data.order.refundStatus !== 'REFUNDED') {
       throw new Error(`Refund was not marked as REFUNDED: ${cancelRes.data.order.refundStatus}`);
     }
-    console.log('✅ Order successfully cancelled!');
+    console.log('Order successfully cancelled!');
     console.log(`   Status: ${cancelRes.data.order.status}`);
     console.log(`   Reason: "${cancelRes.data.order.cancellationReason}"`);
     console.log(`   Refund Status: ${cancelRes.data.order.refundStatus}`);
@@ -167,12 +167,12 @@ async function runCancellationTest() {
     if (restoredStock !== initialStock) {
       throw new Error(`Inventory stock was not restored: expected ${initialStock}, got ${restoredStock}`);
     }
-    console.log(`✅ Inventory stock successfully restored back to ${restoredStock}!`);
+    console.log(`Inventory stock successfully restored back to ${restoredStock}!`);
 
-    console.log('\n🎉 ORDER CANCELLATION TEST PASSED PERFECTLY!\n');
+    console.log('\nORDER CANCELLATION TEST passed.\n');
     process.exitCode = 0;
   } catch (err) {
-    console.error('\n❌ CANCELLATION TEST FAILED:', err.message);
+    console.error('\nCANCELLATION TEST FAILED:', err.message);
     process.exitCode = 1;
   } finally {
     if (server) server.close();

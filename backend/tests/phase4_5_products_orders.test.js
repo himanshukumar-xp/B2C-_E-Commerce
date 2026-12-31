@@ -31,9 +31,9 @@ const makeRequest = (options, postData = null) => {
 };
 
 async function runPhase45Test() {
-  console.log('🧪 ==========================================================');
-  console.log('🧪 RUNNING PHASE 4 & 5 TEST: Discovery, Adding Products & Reviews');
-  console.log('🧪 ==========================================================');
+  console.log('==========================================================');
+  console.log('RUNNING PHASE 4 & 5 TEST: Discovery, Adding Products & Reviews');
+  console.log('==========================================================');
 
   let server;
   const testPort = 5997;
@@ -71,7 +71,7 @@ async function runPhase45Test() {
     if (filteredRes.statusCode !== 200 || !filteredRes.data.products.every(p => p.price <= 150)) {
       throw new Error(`Filtering by price and category failed: ${JSON.stringify(filteredRes.data)}`);
     }
-    console.log(`✅ Combined filter works: ${filteredRes.data.products.length} matching products returned.`);
+    console.log(`Combined filter works: ${filteredRes.data.products.length} matching products returned.`);
 
     // 3. Test Product Creation by User
     console.log('▶ Step 2: Testing User Product Publishing with Dynamic Specs...');
@@ -106,7 +106,7 @@ async function runPhase45Test() {
       throw new Error(`Add product failed: ${JSON.stringify(createRes.data)}`);
     }
     const createdProduct = createRes.data.product;
-    console.log(`✅ Product created: "${createdProduct.title}" (ID: ${createdProduct._id})`);
+    console.log(`Product created: "${createdProduct.title}" (ID: ${createdProduct._id})`);
 
     // 4. Test Customer Review Submission
     console.log('▶ Step 3: Testing Customer Review submission...');
@@ -130,7 +130,7 @@ async function runPhase45Test() {
     if (reviewRes.statusCode !== 201) {
       throw new Error(`Review submission failed: ${JSON.stringify(reviewRes.data)}`);
     }
-    console.log('✅ Review submitted successfully!');
+    console.log('Review submitted successfully!');
 
     // 5. Verify Review & Rating Recalculation
     const checkProduct = await makeRequest({
@@ -143,12 +143,12 @@ async function runPhase45Test() {
     if (checkProduct.data.product.numReviews !== 1 || checkProduct.data.product.rating !== 5) {
       throw new Error(`Review aggregation mismatch: numReviews=${checkProduct.data.product.numReviews}`);
     }
-    console.log(`✅ Product rating recalculated: 5.0★ with ${checkProduct.data.product.numReviews} review!`);
+    console.log(`Product rating recalculated: 5.0with ${checkProduct.data.product.numReviews} review!`);
 
-    console.log('\n🎉 PHASE 4 & 5 TESTS PASSED PERFECTLY!\n');
+    console.log('\nPHASE 4 & 5 TESTS passed.\n');
     process.exitCode = 0;
   } catch (err) {
-    console.error('\n❌ PHASE 4 & 5 TEST FAILED:', err.message);
+    console.error('\nPHASE 4 & 5 TEST FAILED:', err.message);
     process.exitCode = 1;
   } finally {
     if (server) server.close();

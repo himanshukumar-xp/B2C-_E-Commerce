@@ -13,7 +13,6 @@ import {
   Save,
   XCircle,
   Coins,
-  Sparkles,
   Heart,
   ShoppingCart,
   ShieldCheck,
@@ -91,15 +90,14 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
   return (
     <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
       <div className="container">
-        {/* VIP User Header Banner */}
+        {/* User header */}
         <div
           className="glass-card"
           style={{
             padding: '32px',
             borderRadius: 'var(--radius-xl)',
             marginBottom: '32px',
-            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%)',
-            border: '1px solid rgba(99, 102, 241, 0.25)',
+            background: 'var(--bg-surface)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -127,9 +125,9 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                <h1 style={{ fontSize: '1.6rem', fontWeight: 900 }}>{user?.name || 'Nexus Shopper'}</h1>
+                <h1 style={{ fontSize: '1.6rem', fontWeight: 700 }}>{user?.name || 'Customer'}</h1>
                 <span className="assured-badge" style={{ padding: '3px 8px', fontSize: '0.68rem' }}>
-                  <Sparkles size={11} /> VIP TIER
+                  Member
                 </span>
               </div>
               <div style={{ fontSize: '0.86rem', color: 'var(--text-dim)' }}>
@@ -319,7 +317,7 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
                   Tap the heart icon on any product card to save it for later.
                 </p>
                 <button onClick={onOpenShop} className="btn btn-primary btn-sm" style={{ borderRadius: 'var(--radius-full)' }}>
-                  Discover Items
+                  Browse products
                 </button>
               </div>
             ) : (

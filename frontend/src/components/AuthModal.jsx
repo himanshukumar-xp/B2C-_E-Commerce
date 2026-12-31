@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock, Mail, User, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { X, Lock, Mail, User, ShieldCheck, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -51,7 +51,7 @@ const AuthModal = ({ isOpen, onClose }) => {
         formData.role
       );
       if (res.success) {
-        addToast(`Welcome to Nexus Luxe, ${res.user.name}!`, 'success');
+        addToast(`Welcome, ${res.user.name}`, 'success');
         onClose();
       } else {
         setErrorMessage(res.message);
@@ -115,13 +115,13 @@ const AuthModal = ({ isOpen, onClose }) => {
               boxShadow: '0 6px 20px rgba(99, 102, 241, 0.4)',
             }}
           >
-            <Sparkles size={24} color="#ffffff" />
+            <ShoppingBag size={24} color="#ffffff" />
           </div>
           <h2 style={{ fontSize: '1.45rem', fontWeight: 800 }}>
-            {mode === 'login' ? 'Welcome to Nexus Luxe' : 'Create Your VIP Account'}
+            {mode === 'login' ? 'Sign in to Nexus' : 'Create an account'}
           </h2>
           <p style={{ fontSize: '0.86rem', color: 'var(--text-body)', marginTop: '4px' }}>
-            {mode === 'login' ? 'Access personalized drops, SuperCoins and order status' : 'Join thousands of technology connoisseurs today'}
+            {mode === 'login' ? 'Sign in to track orders and see your SuperCoins.' : 'Register with your name, email and password.'}
           </p>
         </div>
 
@@ -267,7 +267,7 @@ const AuthModal = ({ isOpen, onClose }) => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             <button
               type="button"
-              onClick={() => handleQuickDemo('demo@nexus.com', 'password123', 'Demo Customer')}
+              onClick={() => handleQuickDemo('alex@nexus.com', 'alexpassword123', 'Alex Johnson')}
               className="btn btn-secondary btn-sm"
               style={{ borderRadius: 'var(--radius-md)', fontSize: '0.8rem' }}
             >
@@ -275,7 +275,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             </button>
             <button
               type="button"
-              onClick={() => handleQuickDemo('admin@nexus.com', 'admin123', 'Nexus Admin')}
+              onClick={() => handleQuickDemo('admin@nexus.com', 'adminpassword123', 'Nexus Admin')}
               className="btn btn-secondary btn-sm"
               style={{ borderRadius: 'var(--radius-md)', fontSize: '0.8rem' }}
             >

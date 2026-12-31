@@ -78,32 +78,32 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
 
   const banners = [
     {
-      title: 'Studio ANC Audio & Sound Architecture',
-      subtitle: 'Spatial acoustic drivers, titanium diaphragm, 45-hour ultra-clear lossless wireless audio.',
-      badge: 'AUDIO ENGINEERING DROP',
-      btnText: 'Shop Acoustic Gear',
+      title: 'Headphones with noise cancellation',
+      subtitle: 'Wireless headphones with 45-hour battery, Bluetooth 5.3 and a 3.5mm aux cable in the box.',
+      badge: 'Audio',
+      btnText: 'Shop audio',
       category: 'Audio & Sound',
-      bgGradient: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 75%, #6366f1 100%)',
+      bgGradient: '#1e3a5f',
       img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
       price: '$299.99',
     },
     {
-      title: 'Next-Gen Esports & Precision Hardware',
-      subtitle: 'Ultra-low latency mechanical switches, high-DPI optical sensors & 240Hz OLED color fidelity.',
-      badge: 'PRO GAMING LABS',
-      btnText: 'Explore Gaming Droplist',
+      title: 'Gaming keyboards, mice and monitors',
+      subtitle: 'Mechanical keyboards, high-DPI gaming mice and monitors from the brands we stock.',
+      badge: 'Gaming',
+      btnText: 'Shop gaming',
       category: 'Gaming',
-      bgGradient: 'linear-gradient(135deg, #3b0764 0%, #581c87 40%, #7e22ce 75%, #a855f7 100%)',
+      bgGradient: '#7f1d1d',
       img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
       price: '$189.99',
     },
     {
-      title: 'Titanium Smart Wearables & Biometrics',
-      subtitle: 'Continuous health telemetry, sapphire glass crystal, ECG cardiac sensor with 10-day battery.',
-      badge: 'NEXUS BIOMETRICS',
-      btnText: 'Shop Wearables',
+      title: 'Smart watches and wearables',
+      subtitle: 'Smart watches with heart-rate tracking, GPS and water resistance. Battery life depends on the model.',
+      badge: 'Wearables',
+      btnText: 'Shop wearables',
       category: 'Wearables',
-      bgGradient: 'linear-gradient(135deg, #022c22 0%, #064e3b 40%, #047857 75%, #10b981 100%)',
+      bgGradient: '#134e4a',
       img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
       price: '$349.99',
     },
@@ -146,7 +146,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
   return (
     <div className="animate-fade-in" style={{ padding: '24px 0 60px' }}>
       <div className="container">
-        {/* Dynamic Hero Showcase Carousel */}
+        {/* Hero banner carousel */}
         <section style={{ position: 'relative', marginBottom: '32px' }}>
           <div
             style={{
@@ -157,24 +157,10 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
               display: 'flex',
               alignItems: 'center',
               position: 'relative',
-              boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.45)',
+              boxShadow: 'var(--shadow-sm)',
               border: '1px solid rgba(255, 255, 255, 0.12)',
             }}
           >
-            {/* Ambient Background Radial Glow */}
-            <div
-              style={{
-                position: 'absolute',
-                right: '15%',
-                top: '50%',
-                transform: 'translate(50%, -50%)',
-                width: '450px',
-                height: '450px',
-                background: 'radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%)',
-                pointerEvents: 'none',
-              }}
-            />
-
             <div
               style={{
                 padding: '44px',
@@ -189,7 +175,6 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                   alignItems: 'center',
                   gap: '6px',
                   backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                  backdropFilter: 'blur(8px)',
                   color: '#ffffff',
                   fontSize: '0.74rem',
                   fontWeight: 800,
@@ -200,19 +185,17 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                   border: '1px solid rgba(255, 255, 255, 0.3)',
                 }}
               >
-                <Sparkles size={13} color="#fef08a" />
                 {banners[bannerIndex].badge}
               </span>
 
               <h1
                 style={{
                   fontSize: 'clamp(2rem, 3.5vw, 2.8rem)',
-                  fontWeight: 900,
+                  fontWeight: 700,
                   color: '#ffffff',
                   lineHeight: 1.15,
                   marginBottom: '16px',
-                  letterSpacing: '-0.03em',
-                  textShadow: '0 2px 10px rgba(0,0,0,0.3)',
+                  letterSpacing: '-0.02em',
                 }}
               >
                 {banners[bannerIndex].title}
@@ -248,15 +231,14 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                     backgroundColor: 'rgba(255, 255, 255, 0.15)',
                     color: '#ffffff',
                     border: '1px solid rgba(255, 255, 255, 0.3)',
-                    backdropFilter: 'blur(8px)',
                   }}
                 >
-                  <span>Browse All Catalog</span>
+                  <span>Browse all products</span>
                 </button>
               </div>
             </div>
 
-            {/* Showcase Image with Floating Card */}
+            {/* Showcase image */}
             <div
               style={{
                 position: 'absolute',
@@ -275,12 +257,10 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
               <img
                 src={banners[bannerIndex].img}
                 alt="Showcase"
-                className="animate-float"
                 style={{
                   maxWidth: '100%',
                   maxHeight: '100%',
                   objectFit: 'contain',
-                  filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.5))',
                 }}
               />
             </div>
@@ -297,7 +277,6 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                 height: '40px',
                 borderRadius: '50%',
                 backgroundColor: 'rgba(0, 0, 0, 0.35)',
-                backdropFilter: 'blur(8px)',
                 border: '1px solid rgba(255, 255, 255, 0.2)',
                 color: '#ffffff',
                 display: 'flex',
@@ -322,7 +301,6 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                 height: '40px',
                 borderRadius: '50%',
                 backgroundColor: 'rgba(0, 0, 0, 0.35)',
-                backdropFilter: 'blur(8px)',
                 border: '1px solid rgba(255, 255, 255, 0.2)',
                 color: '#ffffff',
                 display: 'flex',
@@ -366,7 +344,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
           </div>
         </section>
 
-        {/* Live Deals of the Day Banner with Glowing Countdown */}
+        {/* Deals of the day strip */}
         <section
           className="glass-card"
           style={{
@@ -377,8 +355,8 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '16px',
-            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%)',
-            border: '1px solid rgba(99, 102, 241, 0.25)',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
@@ -386,13 +364,12 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
               style={{
                 width: '44px',
                 height: '44px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)',
+                borderRadius: '8px',
+                background: '#ea580c',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: '#ffffff',
-                boxShadow: '0 4px 16px rgba(245, 158, 11, 0.4)',
               }}
             >
               <Flame size={24} />
@@ -408,16 +385,16 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                     textTransform: 'uppercase',
                   }}
                 >
-                  ⚡ LIMITED TIME DROP
+                  Limited time
                 </span>
               </div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>
-                Deals of the Day: Extra 20% - 50% Off
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+                Deals of the day
               </h2>
             </div>
           </div>
 
-          {/* Digital Flip-style Countdown */}
+          {/* Countdown */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-muted)' }}>
               Ends In:
@@ -472,7 +449,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
           </div>
         </section>
 
-        {/* Curated Categories Grid */}
+        {/* Categories */}
         <section style={{ marginBottom: '44px' }}>
           <div
             style={{
@@ -484,9 +461,9 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
           >
             <div>
               <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>
-                CURATED SELECTIONS
+                Categories
               </span>
-              <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Explore by Category</h2>
+              <h2 style={{ fontSize: '1.6rem', fontWeight: 700 }}>Shop by category</h2>
             </div>
             <button
               onClick={onNavigateShop}
@@ -505,12 +482,12 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
             }}
           >
             {[
-              { name: 'Electronics', count: '48 Products', icon: Laptop, color: '#6366f1' },
-              { name: 'Audio & Sound', count: '32 Products', icon: Headphones, color: '#ec4899' },
-              { name: 'Wearables', count: '24 Products', icon: Watch, color: '#10b981' },
-              { name: 'Gaming', count: '38 Products', icon: Gamepad2, color: '#8b5cf6' },
-              { name: 'Fashion', count: '56 Products', icon: Shirt, color: '#f59e0b' },
-              { name: 'Home & Living', count: '29 Products', icon: Home, color: '#06b6d4' },
+              { name: 'Electronics', icon: Laptop, color: '#2563eb' },
+              { name: 'Audio & Sound', icon: Headphones, color: '#db2777' },
+              { name: 'Wearables', icon: Watch, color: '#059669' },
+              { name: 'Gaming', icon: Gamepad2, color: '#7c3aed' },
+              { name: 'Fashion', icon: Shirt, color: '#d97706' },
+              { name: 'Home & Living', icon: Home, color: '#0891b2' },
             ].map((cat) => {
               const IconComp = cat.icon;
               return (
@@ -534,7 +511,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                       width: '56px',
                       height: '56px',
                       borderRadius: 'var(--radius-md)',
-                      backgroundColor: `rgba(${cat.color === '#6366f1' ? '99,102,241' : '16,185,129'}, 0.12)`,
+                      backgroundColor: 'var(--bg-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -545,12 +522,9 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                     <IconComp size={28} />
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '4px' }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 700 }}>
                       {cat.name}
                     </h3>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)' }}>
-                      {cat.count}
-                    </span>
                   </div>
                 </div>
               );
@@ -558,7 +532,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
           </div>
         </section>
 
-        {/* Interactive Tabbed Products Showcase */}
+        {/* Featured products */}
         <section id="catalog-tabs" style={{ marginBottom: '48px' }}>
           <div
             style={{
@@ -571,13 +545,10 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
             }}
           >
             <div>
-              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.06em' }}>
-                POPULAR PICKS
-              </span>
-              <h2 style={{ fontSize: '1.6rem', fontWeight: 800 }}>Featured Products</h2>
+              <h2 style={{ fontSize: '1.6rem', fontWeight: 700 }}>Featured products</h2>
             </div>
 
-            {/* Showcase Tab Filters */}
+            {/* Tabs */}
             <div
               className="glass-panel"
               style={{
@@ -588,10 +559,10 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
               }}
             >
               {[
-                { id: 'trending', label: 'Trending Drops', icon: Flame },
-                { id: 'deals', label: 'Flash Deals', icon: Zap },
-                { id: 'new', label: 'New Arrivals', icon: Sparkles },
-                { id: 'top-rated', label: 'Top Rated', icon: Star },
+                { id: 'trending', label: 'Popular', icon: Flame },
+                { id: 'deals', label: 'Deals', icon: Zap },
+                { id: 'new', label: 'New arrivals', icon: Sparkles },
+                { id: 'top-rated', label: 'Top rated', icon: Star },
               ].map((tab) => {
                 const TabIcon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -663,20 +634,20 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
               className="btn btn-secondary btn-lg"
               style={{ borderRadius: 'var(--radius-full)', padding: '12px 36px' }}
             >
-              <span>Explore Complete Catalog ({featuredProducts.length}+ Items)</span>
+              <span>View all products</span>
               <ArrowRight size={18} />
             </button>
           </div>
         </section>
 
-        {/* Interactive VIP Coupon Banner */}
+        {/* Coupon banner */}
         <section
           className="glass-card"
           style={{
             padding: '36px 32px',
             borderRadius: 'var(--radius-xl)',
-            background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -700,13 +671,13 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
                 marginBottom: '8px',
               }}
             >
-              <Sparkles size={14} /> VIP MEMBER PERK
+              <Tag size={14} /> Coupon code
             </span>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 900, marginBottom: '10px' }}>
-              Claim Extra 20% Off Your Entire Cart
+            <h2 style={{ fontSize: '1.8rem', fontWeight: 700, marginBottom: '10px' }}>
+              Get 20% off your cart
             </h2>
             <p style={{ color: 'var(--text-body)', fontSize: '0.96rem', lineHeight: 1.5 }}>
-              Use our exclusive limited-time coupon code at checkout to enjoy instant 20% discount plus earn double SuperCoins rewards.
+              Use code SAVE20 at checkout for 20% off your order.
             </p>
           </div>
 

@@ -66,7 +66,7 @@ export const ToastProvider = ({ children }) => {
               <AlertCircle size={20} color="#f43f5e" style={{ flexShrink: 0 }} />
             )}
             {toast.type === 'info' && (
-              <Info size={20} color="#6366f1" style={{ flexShrink: 0 }} />
+              <Info size={20} color="#2563eb" style={{ flexShrink: 0 }} />
             )}
             <span style={{ fontSize: '0.92rem', fontWeight: 500, flex: 1 }}>
               {toast.message}

@@ -22,7 +22,7 @@ const connectDB = async () => {
 
     if (!mongoUri || mongoUri === 'embedded') {
       if (!mongod) {
-        console.log('⚡ Initializing local embedded MongoDB engine...');
+        console.log('Initializing local embedded MongoDB engine...');
         const { MongoMemoryServer } = require('mongodb-memory-server');
 
         const dbDir = path.join(__dirname, '../data/db');
@@ -38,12 +38,12 @@ const connectDB = async () => {
             },
           });
           mongoUri = mongod.getUri();
-          console.log(`✅ Local persistent MongoDB engine running at: ${mongoUri}`);
+          console.log(`Local persistent MongoDB engine running at: ${mongoUri}`);
         } catch (err) {
-          console.log('ℹ️ Running in-memory local MongoDB engine...');
+          console.log('ℹRunning in-memory local MongoDB engine...');
           mongod = await MongoMemoryServer.create();
           mongoUri = mongod.getUri();
-          console.log(`✅ Local MongoDB engine running at: ${mongoUri}`);
+          console.log(`Local MongoDB engine running at: ${mongoUri}`);
         }
       } else {
         mongoUri = mongod.getUri();
@@ -54,12 +54,12 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000,
     });
 
-    console.log(`🚀 MongoDB Connected: ${conn.connection.host}`);
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
     isConnecting = false;
     return conn;
   } catch (error) {
     isConnecting = false;
-    console.error(`❌ MongoDB Connection Error: ${error.message}`);
+    console.error(`MongoDB Connection Error: ${error.message}`);
     throw error;
   }
 };
@@ -72,7 +72,7 @@ const disconnectDB = async () => {
     if (mongod) {
       await mongod.stop();
       mongod = null;
-      console.log('🛑 Local MongoDB engine stopped.');
+      console.log('Local MongoDB engine stopped.');
     }
   } catch (error) {
     console.error('Error disconnecting database:', error.message);

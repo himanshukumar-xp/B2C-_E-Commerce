@@ -7,7 +7,6 @@ import {
   Boxes,
   Plus,
   Trash2,
-  Sparkles,
   ArrowLeft,
   Check,
 } from 'lucide-react';
@@ -148,7 +147,7 @@ const AddProductPage = ({ onBack, onProductCreated }) => {
             <div>
               <h1 style={{ fontSize: '1.6rem', fontWeight: 900 }}>Create New Product Listing</h1>
               <p style={{ fontSize: '0.86rem', color: 'var(--text-body)' }}>
-                Publish a new luxury item to the Nexus catalog
+                Add a product to the store
               </p>
             </div>
           </div>

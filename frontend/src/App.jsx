@@ -17,14 +17,12 @@ import AddProductPage from './pages/AddProductPage';
 import './App.css';
 
 function MainApp() {
-  // Theme State (Dark / Light)
+  // Theme state - light by default, remembered if the user switches
   const [theme, setTheme] = useState(() => {
     try {
-      const savedTheme = localStorage.getItem('nexus_theme');
-      if (savedTheme) return savedTheme;
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      return localStorage.getItem('nexus_theme') || 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 
@@ -84,7 +82,6 @@ function MainApp() {
 
   return (
     <div className="app-root">
-      <div className="ambient-glow" />
       <Navbar
         currentView={currentView}
         setCurrentView={(view) => {

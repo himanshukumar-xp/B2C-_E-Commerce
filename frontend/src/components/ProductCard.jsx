@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, ShoppingCart, Heart, Check, Zap, Sparkles } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Check } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 
@@ -81,8 +81,7 @@ const ProductCard = ({ product, onViewDetails }) => {
               padding: '3px 8px',
               borderRadius: 'var(--radius-full)',
               letterSpacing: '0.02em',
-              boxShadow: '0 2px 8px rgba(244, 63, 94, 0.4)',
-              backdropFilter: 'blur(8px)',
+              boxShadow: 'var(--shadow-xs)',
             }}
           >
             -{discountPercent}% OFF
@@ -98,13 +97,12 @@ const ProductCard = ({ product, onViewDetails }) => {
               fontWeight: 800,
               padding: '3px 8px',
               borderRadius: 'var(--radius-full)',
-              boxShadow: '0 2px 8px rgba(99, 102, 241, 0.4)',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '3px',
             }}
           >
-            <Sparkles size={11} /> FEATURED
+            Featured
           </span>
         )}
       </div>
@@ -122,8 +120,7 @@ const ProductCard = ({ product, onViewDetails }) => {
           height: '36px',
           borderRadius: '50%',
           border: '1px solid var(--border-subtle)',
-          backgroundColor: wishlisted ? 'rgba(244, 63, 94, 0.15)' : 'var(--bg-glass)',
-          backdropFilter: 'blur(10px)',
+          backgroundColor: wishlisted ? 'rgba(244, 63, 94, 0.15)' : 'var(--bg-surface)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -197,7 +194,6 @@ const ProductCard = ({ product, onViewDetails }) => {
             style={{
               width: '100%',
               borderRadius: 'var(--radius-full)',
-              backdropFilter: 'blur(12px)',
               padding: '8px 14px',
               fontSize: '0.84rem',
             }}
@@ -238,7 +234,7 @@ const ProductCard = ({ product, onViewDetails }) => {
                 letterSpacing: '0.06em',
               }}
             >
-              {product.brand || 'Nexus Luxe'}
+              {product.brand || 'Nexus'}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <span className="pulse-dot" />
@@ -277,7 +273,7 @@ const ProductCard = ({ product, onViewDetails }) => {
               ({product.numReviews || 34})
             </span>
             <span className="assured-badge">
-              <Zap size={10} className="star-icon" /> NEXUS PRIME
+              Verified
             </span>
           </div>
         </div>

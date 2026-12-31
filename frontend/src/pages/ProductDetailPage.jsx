@@ -16,7 +16,6 @@ import {
   Minus,
   ShieldCheck,
   Coins,
-  Sparkles,
   Share2,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -220,8 +219,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
                   height: '42px',
                   borderRadius: '50%',
                   border: '1px solid var(--border-subtle)',
-                  backgroundColor: wishlisted ? 'rgba(244, 63, 94, 0.15)' : 'var(--bg-glass)',
-                  backdropFilter: 'blur(10px)',
+                  backgroundColor: wishlisted ? 'rgba(244, 63, 94, 0.15)' : 'var(--bg-surface)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -316,10 +314,10 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
             {/* Brand & Assured Badges */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
               <span style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--primary)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                {product.brand || 'Nexus Luxe'}
+                {product.brand || 'Nexus'}
               </span>
               <span className="assured-badge">
-                <Zap size={10} className="star-icon" /> NEXUS ASSURED
+                Verified
               </span>
             </div>
 
@@ -346,7 +344,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
                 padding: '20px 24px',
                 borderRadius: 'var(--radius-lg)',
                 marginBottom: '24px',
-                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%)',
+                background: 'var(--bg-subtle)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px', marginBottom: '8px' }}>
@@ -382,7 +380,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', color: '#f59e0b', fontWeight: 600 }}>
                 <Coins size={16} />
-                <span>Earn {Math.round(effectivePrice * 0.1)} Nexus SuperCoins on this order</span>
+                <span>Earn {Math.round(effectivePrice * 0.1)} SuperCoins on this order</span>
               </div>
             </div>
 
@@ -527,7 +525,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
                     {product.description}
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.85rem' }}>
-                    <div style={{ color: 'var(--text-dim)' }}>Brand: <strong style={{ color: 'var(--text-main)' }}>{product.brand || 'Nexus Luxe'}</strong></div>
+                    <div style={{ color: 'var(--text-dim)' }}>Brand: <strong style={{ color: 'var(--text-main)' }}>{product.brand || 'Nexus'}</strong></div>
                     <div style={{ color: 'var(--text-dim)' }}>Category: <strong style={{ color: 'var(--text-main)' }}>{product.category}</strong></div>
                     <div style={{ color: 'var(--text-dim)' }}>Model Year: <strong style={{ color: 'var(--text-main)' }}>2026 Edition</strong></div>
                     <div style={{ color: 'var(--text-dim)' }}>Warranty: <strong style={{ color: 'var(--text-main)' }}>1 Year Limited Worldwide</strong></div>

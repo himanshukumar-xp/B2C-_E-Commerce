@@ -50,13 +50,13 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
     setProcessing(true);
 
     try {
-      setProcessingStep('Securing demo 256-bit TLS handshake...');
+      setProcessingStep('Contacting the bank...');
       await new Promise((r) => setTimeout(r, 400));
 
-      setProcessingStep('Validating simulated payment authorization...');
+      setProcessingStep('Confirming payment...');
       await new Promise((r) => setTimeout(r, 450));
 
-      setProcessingStep('Confirming settlement & reserving order inventory...');
+      setProcessingStep('Reserving your items...');
       await new Promise((r) => setTimeout(r, 400));
 
       const token = user?.token || JSON.parse(localStorage.getItem('nexus_user') || '{}')?.token;
@@ -173,7 +173,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-emerald)', fontWeight: 600 }}>
             <Check size={16} />
-            <span>256-bit TLS Handshake Authenticated</span>
+            <span>Payment confirmed</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-emerald)', fontWeight: 600 }}>
             <Check size={16} />
@@ -266,7 +266,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
           {/* 3D Realistic Card Preview */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #7c3aed 100%)',
+              background: '#1f2937',
               borderRadius: 'var(--radius-lg)',
               padding: '24px',
               color: '#ffffff',
@@ -281,9 +281,8 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.8rem', fontWeight: 800, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.75)' }}>
-                NEXUS PLATINUM
+                NEXUS
               </span>
-              <Sparkles size={20} color="#fef08a" />
             </div>
 
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.25rem', letterSpacing: '0.14em', fontWeight: 700 }}>
@@ -318,7 +317,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
                   cursor: 'pointer',
                 }}
               >
-                ⚡ Autofill Demo Card
+                Autofill demo card
               </button>
             </div>
 

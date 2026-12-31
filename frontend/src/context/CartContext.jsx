@@ -169,13 +169,13 @@ export const CartProvider = ({ children }) => {
   const applyCoupon = (code) => {
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode === 'SAVE20') {
-      const discountData = { code: 'SAVE20', percentage: 20, description: '20% Special Discount' };
+      const discountData = { code: 'SAVE20', percentage: 20, description: '20% discount' };
       setCoupon(discountData);
-      return { success: true, message: '🎉 20% discount applied to your order!' };
+      return { success: true, message: '20% discount applied to your order' };
     } else if (cleanCode === 'NEXUS10') {
-      const discountData = { code: 'NEXUS10', percentage: 10, description: '10% Welcome Discount' };
+      const discountData = { code: 'NEXUS10', percentage: 10, description: '10% discount' };
       setCoupon(discountData);
-      return { success: true, message: '🎉 10% discount applied!' };
+      return { success: true, message: '10% discount applied' };
     } else {
       return { success: false, message: 'Invalid coupon code. Try using SAVE20' };
     }
@@ -214,7 +214,7 @@ export const CartProvider = ({ children }) => {
   // Total
   const totalPrice = Number((discountedItemsPrice + shippingPrice + taxPrice).toFixed(2));
 
-  // Earn 5 SuperCoins per $10 spent
+  // coins earned on this order
   const earnedCoins = Math.floor(totalPrice / 2);
 
   return (

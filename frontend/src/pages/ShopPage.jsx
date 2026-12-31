@@ -9,8 +9,6 @@ import {
   Check,
   X,
   ChevronRight,
-  Sparkles,
-  Zap,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 
@@ -395,10 +393,10 @@ const ShopPage = ({
                 />
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span className="assured-badge" style={{ padding: '2px 7px', fontSize: '0.66rem' }}>
-                    <Zap size={9} /> PRIME
+                    Checked
                   </span>
                   <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-main)' }}>
-                    Nexus Assured
+                    Well-rated &amp; in stock
                   </span>
                 </div>
               </label>

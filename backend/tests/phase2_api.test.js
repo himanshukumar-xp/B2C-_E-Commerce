@@ -31,9 +31,9 @@ const makeRequest = (options, postData = null) => {
 };
 
 async function runPhase2Test() {
-  console.log('🧪 ===================================================');
-  console.log('🧪 RUNNING PHASE 2 TEST: Complete Backend REST API Suite');
-  console.log('🧪 ===================================================');
+  console.log('===================================================');
+  console.log('RUNNING PHASE 2 TEST: Complete Backend REST API Suite');
+  console.log('===================================================');
 
   let server;
   const testPort = 5998;
@@ -45,7 +45,7 @@ async function runPhase2Test() {
     server = await new Promise((resolve) => {
       const s = app.listen(testPort, () => resolve(s));
     });
-    console.log(`📡 Test server running on port ${testPort}`);
+    console.log(`Test server running on port ${testPort}`);
 
     // Test 1: User Login
     console.log('\n▶ Step 1: Testing User Authentication & JWT Generation...');
@@ -64,7 +64,7 @@ async function runPhase2Test() {
       throw new Error(`Login failed: ${JSON.stringify(loginRes.data)}`);
     }
     const token = loginRes.data.user.token;
-    console.log('✅ Login succeeded! User token received.');
+    console.log('Login succeeded! User token received.');
 
     // Test 2: Product Search and Filtering
     console.log('\n▶ Step 2: Testing Product Catalog, Category & Search Query Filters...');
@@ -77,7 +77,7 @@ async function runPhase2Test() {
     if (productsRes.statusCode !== 200 || productsRes.data.products.length < 10) {
       throw new Error(`Products fetch failed or incomplete: count=${productsRes.data.products?.length}`);
     }
-    console.log(`✅ Fetched catalog with ${productsRes.data.products.length} products.`);
+    console.log(`Fetched catalog with ${productsRes.data.products.length} products.`);
 
     // Category filter test
     const categoryRes = await makeRequest({
@@ -90,7 +90,7 @@ async function runPhase2Test() {
     if (categoryRes.statusCode !== 200 || gamingItems.some(p => p.category !== 'Gaming')) {
       throw new Error(`Category filter failed: ${JSON.stringify(gamingItems)}`);
     }
-    console.log(`✅ Category filter works: ${gamingItems.length} Gaming products returned.`);
+    console.log(`Category filter works: ${gamingItems.length} Gaming products returned.`);
 
     // Keyword search test
     const searchRes = await makeRequest({
@@ -100,9 +100,9 @@ async function runPhase2Test() {
       method: 'GET',
     });
     if (searchRes.statusCode !== 200 || !searchRes.data.products.some(p => p.title.includes('Aura'))) {
-      throw new Error('Keyword search for "Aura" failed');
+      throw new Error('Keyword search for "Aura"failed');
     }
-    console.log('✅ Search query works: Found matching product by title keyword.');
+    console.log('Search query works: Found matching product by title keyword.');
 
     // Test 3: Product Creation by User
     console.log('\n▶ Step 3: Testing Product Creation (User/Seller Adding a Product)...');
@@ -134,7 +134,7 @@ async function runPhase2Test() {
       throw new Error(`Create product failed: ${JSON.stringify(newProductRes.data)}`);
     }
     const createdProduct = newProductRes.data.product;
-    console.log(`✅ Product created successfully: "${createdProduct.title}" (ID: ${createdProduct._id})`);
+    console.log(`Product created successfully: "${createdProduct.title}" (ID: ${createdProduct._id})`);
 
     // Test 4: Order Creation & Demo Payment Processing
     console.log('\n▶ Step 4: Testing Order Placement & Demo Payment Processing...');
@@ -179,7 +179,7 @@ async function runPhase2Test() {
       throw new Error(`Order placement failed: ${JSON.stringify(orderRes.data)}`);
     }
     const orderId = orderRes.data.order._id;
-    console.log(`✅ Order placed: ID ${orderId} (Status: ${orderRes.data.order.status}, isPaid: ${orderRes.data.order.isPaid})`);
+    console.log(`Order placed: ID ${orderId} (Status: ${orderRes.data.order.status}, isPaid: ${orderRes.data.order.isPaid})`);
 
     // Execute Demo Payment
     console.log('\n▶ Step 5: Simulating Demo Payment Execution...');
@@ -205,7 +205,7 @@ async function runPhase2Test() {
     if (payRes.statusCode !== 200 || !payRes.data.order.isPaid || payRes.data.order.status !== 'Processing') {
       throw new Error(`Demo payment execution failed: ${JSON.stringify(payRes.data)}`);
     }
-    console.log('✅ Demo Payment confirmed! Order marked as Paid, status = Processing.');
+    console.log('Demo Payment confirmed! Order marked as Paid, status = Processing.');
 
     // Verify stock reduction
     const checkProductRes = await makeRequest({
@@ -217,7 +217,7 @@ async function runPhase2Test() {
     if (checkProductRes.data.product.stock !== 13) {
       throw new Error(`Stock deduction mismatch: expected 13, got ${checkProductRes.data.product.stock}`);
     }
-    console.log(`✅ Inventory automatically decremented from 15 to ${checkProductRes.data.product.stock}!`);
+    console.log(`Inventory automatically decremented from 15 to ${checkProductRes.data.product.stock}!`);
 
     // Verify user order history
     const myOrdersRes = await makeRequest({
@@ -230,12 +230,12 @@ async function runPhase2Test() {
     if (myOrdersRes.statusCode !== 200 || myOrdersRes.data.orders.length < 2) {
       throw new Error(`Order history retrieval failed: ${JSON.stringify(myOrdersRes.data)}`);
     }
-    console.log(`✅ User order history verified: ${myOrdersRes.data.orders.length} orders found.`);
+    console.log(`User order history verified: ${myOrdersRes.data.orders.length} orders found.`);
 
-    console.log('\n🎉 ALL PHASE 2 REST API & DATABASE TESTS PASSED WITH 100% SUCCESS!\n');
+    console.log('\nALL PHASE 2 REST API & DATABASE TESTS passed.\n');
     process.exitCode = 0;
   } catch (err) {
-    console.error('\n❌ PHASE 2 TEST FAILED:', err.message);
+    console.error('\nPHASE 2 TEST FAILED:', err.message);
     process.exitCode = 1;
   } finally {
     if (server) server.close();

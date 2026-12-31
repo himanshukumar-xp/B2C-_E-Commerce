@@ -20,7 +20,6 @@ import {
   ShieldCheck,
   Bookmark,
   Coins,
-  Sparkles,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -229,7 +228,7 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                       padding: '16px 20px',
                       borderRadius: 'var(--radius-lg)',
                       marginBottom: '18px',
-                      background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%)',
+                      background: 'var(--bg-subtle)',
                       border: '1px solid rgba(16, 185, 129, 0.25)',
                     }}
                   >
@@ -237,9 +236,9 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.86rem', fontWeight: 700 }}>
                         <Truck size={18} color="var(--accent-emerald)" />
                         {amountToFreeShipping === 0 ? (
-                          <span style={{ color: 'var(--accent-emerald)' }}>You've unlocked FREE Worldwide Express Shipping!</span>
+                          <span style={{ color: 'var(--accent-emerald)' }}>You've got free shipping</span>
                         ) : (
-                          <span>Add ${amountToFreeShipping.toFixed(2)} more to unlock FREE Express Delivery!</span>
+                          <span>Add ${amountToFreeShipping.toFixed(2)} more for free shipping</span>
                         )}
                       </div>
                       <span style={{ fontSize: '0.82rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
@@ -260,7 +259,7 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                         style={{
                           height: '100%',
                           width: `${shippingProgress}%`,
-                          background: 'linear-gradient(90deg, #10b981 0%, #6366f1 100%)',
+                          background: '#059669',
                           transition: 'width 0.4s ease',
                         }}
                       />
@@ -366,7 +365,7 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
                               {item.title}
                             </h3>
                             <div style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginBottom: '8px' }}>
-                              Category: {item.category || 'Luxury Tech'}
+                              Category: {item.category || 'General'}
                             </div>
 
                             {/* Price */}

@@ -42,9 +42,9 @@ const makeRequest = (options, postData = null) => {
 };
 
 async function runSecurityTestSuite() {
-  console.log('🔒 =========================================================');
-  console.log('🔒 RUNNING ADVANCED SECURITY & HARDENING TEST SUITE');
-  console.log('🔒 =========================================================\n');
+  console.log('=========================================================');
+  console.log('RUNNING ADVANCED SECURITY & HARDENING TEST SUITE');
+  console.log('=========================================================\n');
 
   let server;
   const testPort = 5990;
@@ -56,7 +56,7 @@ async function runSecurityTestSuite() {
     server = await new Promise((resolve) => {
       const s = app.listen(testPort, () => resolve(s));
     });
-    console.log(`📡 Security test server running on port ${testPort}`);
+    console.log(`Security test server running on port ${testPort}`);
 
     // TEST 1: Helmet HTTP Security Headers & Tech Fingerprinting Prevention
     console.log('\n▶ Test 1: Verifying Helmet Security Headers & Fingerprint Removal...');
@@ -73,7 +73,7 @@ async function runSecurityTestSuite() {
     if (healthRes.headers['x-content-type-options'] !== 'nosniff') {
       throw new Error(`Security flaw: Missing or incorrect X-Content-Type-Options: ${healthRes.headers['x-content-type-options']}`);
     }
-    console.log('✅ Helmet headers verified: X-Powered-By suppressed, nosniff active.');
+    console.log('Helmet headers verified: X-Powered-By suppressed, nosniff active.');
 
     // TEST 2: Privilege Escalation Prevention in Registration
     console.log('\n▶ Test 2: Verifying Privilege Escalation Defense in Registration...');
@@ -102,7 +102,7 @@ async function runSecurityTestSuite() {
     if (registerAdminAttempt.data.user.role !== 'customer') {
       throw new Error(`Unexpected assigned role: ${registerAdminAttempt.data.user.role}`);
     }
-    console.log('✅ Privilege escalation prevented: Public registration safely forced role to "customer".');
+    console.log('Privilege escalation prevented: Public registration safely forced role to "customer".');
 
     // TEST 3: NoSQL Operator Injection Defense
     console.log('\n▶ Test 3: Verifying NoSQL Operator Injection ($gt, $ne) Stripping...');
@@ -127,7 +127,7 @@ async function runSecurityTestSuite() {
     if (noSqlAttempt.statusCode === 200) {
       throw new Error('CRITICAL VULNERABILITY: NoSQL injection bypassed password check!');
     }
-    console.log(`✅ NoSQL injection blocked safely with HTTP ${noSqlAttempt.statusCode}.`);
+    console.log(`NoSQL injection blocked safely with HTTP ${noSqlAttempt.statusCode}.`);
 
     // TEST 4: ReDoS (Regular Expression Denial of Service) Protection
     console.log('\n▶ Test 4: Verifying ReDoS Attack Resilience in Catalog Search...');
@@ -146,7 +146,7 @@ async function runSecurityTestSuite() {
     if (redosDuration > 1000) {
       throw new Error(`Potential ReDoS vulnerability: Query took ${redosDuration}ms to evaluate`);
     }
-    console.log(`✅ ReDoS protection verified: Safe regex escaping evaluated in ${redosDuration}ms.`);
+    console.log(`ReDoS protection verified: Safe regex escaping evaluated in ${redosDuration}ms.`);
 
     // TEST 5: Order Price Tampering Prevention
     console.log('\n▶ Test 5: Verifying Order Price Tampering Defense (Server-side Recalculation)...');
@@ -211,7 +211,7 @@ async function runSecurityTestSuite() {
     if (Math.abs(createdOrder.itemsPrice - officialPrice) > 0.01) {
       throw new Error(`Server did not enforce official database price: expected ${officialPrice}, got ${createdOrder.itemsPrice}`);
     }
-    console.log(`✅ Price tampering blocked: Server recalculated itemsPrice to official $${createdOrder.itemsPrice.toFixed(2)}.`);
+    console.log(`Price tampering blocked: Server recalculated itemsPrice to official $${createdOrder.itemsPrice.toFixed(2)}.`);
 
     // TEST 6: Double Payment & Stock Decrement Protection
     console.log('\n▶ Test 6: Verifying Double Payment & Duplicate Inventory Decrement Protection...');
@@ -252,7 +252,7 @@ async function runSecurityTestSuite() {
     if (pay2.statusCode !== 400) {
       throw new Error(`Security flaw: Expected 400 for duplicate payment attempt, got ${pay2.statusCode}`);
     }
-    console.log('✅ Double payment prevented: Repeated payment attempts on paid order rejected with 400.');
+    console.log('Double payment prevented: Repeated payment attempts on paid order rejected with 400.');
 
     // TEST 7: Cross-User Order Isolation (BOLA / IDOR Defense)
     console.log('\n▶ Test 7: Verifying Cross-User Order Isolation (BOLA/IDOR Protection)...');
@@ -300,7 +300,7 @@ async function runSecurityTestSuite() {
     if (unauthorizedCancel.statusCode !== 403) {
       throw new Error(`Security flaw: Expected 403 Forbidden for cross-user order cancellation, got ${unauthorizedCancel.statusCode}`);
     }
-    console.log('✅ Broken Object Level Authorization (BOLA) prevented: Access denied with HTTP 403.');
+    console.log('Broken Object Level Authorization (BOLA) prevented: Access denied with HTTP 403.');
 
     // TEST 8: Malformed ObjectId Route Parameter Injection
     console.log('\n▶ Test 8: Verifying Malformed ObjectId Parameter Defense...');
@@ -314,7 +314,7 @@ async function runSecurityTestSuite() {
     if (invalidIdRes.statusCode !== 400) {
       throw new Error(`Expected 400 for invalid ObjectId format, got ${invalidIdRes.statusCode}`);
     }
-    console.log('✅ Invalid ID formats cleanly rejected with HTTP 400 before DB layer.');
+    console.log('Invalid ID formats cleanly rejected with HTTP 400 before DB layer.');
 
     // TEST 9: Weak Password Registration Constraint
     console.log('\n▶ Test 9: Verifying Password Length Constraints...');
@@ -332,14 +332,14 @@ async function runSecurityTestSuite() {
     if (weakPassRes.statusCode !== 400) {
       throw new Error(`Expected 400 for password < 6 chars, got ${weakPassRes.statusCode}`);
     }
-    console.log('✅ Short passwords cleanly rejected with HTTP 400.');
+    console.log('Short passwords cleanly rejected with HTTP 400.');
 
-    console.log('\n🏆 =========================================================');
-    console.log('🏆 ALL 9 ADVANCED SECURITY & HARDENING TESTS PASSED 100%!');
-    console.log('🏆 =========================================================\n');
+    console.log('\n=========================================================');
+    console.log('ALL 9 ADVANCED SECURITY & HARDENING TESTS passed.');
+    console.log('=========================================================\n');
     process.exitCode = 0;
   } catch (err) {
-    console.error('\n❌ SECURITY TEST FAILED:', err.message);
+    console.error('\nSECURITY TEST FAILED:', err.message);
     process.exitCode = 1;
   } finally {
     if (server) server.close();

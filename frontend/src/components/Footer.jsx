@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Sparkles,
+  ShoppingBag,
   ShieldCheck,
   Truck,
   RotateCcw,
@@ -25,7 +25,7 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
       return;
     }
     setSubscribed(true);
-    addToast('Welcome to the Nexus VIP Club! Check your inbox for 15% off.', 'success');
+    addToast('Thanks for subscribing. We will email you the 15% off code.', 'success');
     setEmail('');
     setTimeout(() => setSubscribed(false), 5000);
   };
@@ -80,7 +80,7 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#ffffff',
-                  boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
+                  
                   flexShrink: 0,
                 }}
               >
@@ -88,10 +88,10 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-main)' }}>
-                  Free Worldwide Shipping
+                  Free shipping
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-                  On all qualifying orders over $50
+                  On orders over $50
                 </div>
               </div>
             </div>
@@ -102,12 +102,12 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                   width: '46px',
                   height: '46px',
                   borderRadius: 'var(--radius-md)',
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  background: '#059669',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#ffffff',
-                  boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
+                  
                   flexShrink: 0,
                 }}
               >
@@ -115,10 +115,10 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-main)' }}>
-                  100% Authentic Products
+                  Genuine products
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-                  Direct manufacturer warranty
+                  Sourced from sellers and brands
                 </div>
               </div>
             </div>
@@ -129,12 +129,12 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                   width: '46px',
                   height: '46px',
                   borderRadius: 'var(--radius-md)',
-                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                  background: '#d97706',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#ffffff',
-                  boxShadow: '0 4px 14px rgba(245, 158, 11, 0.35)',
+                  
                   flexShrink: 0,
                 }}
               >
@@ -142,10 +142,10 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-main)' }}>
-                  30-Day Hassle-Free Returns
+                  30-day returns
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-                  Instant refund guarantee
+                  Cancel unused orders from your account
                 </div>
               </div>
             </div>
@@ -156,12 +156,12 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                   width: '46px',
                   height: '46px',
                   borderRadius: 'var(--radius-md)',
-                  background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                  background: '#6d28d9',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#ffffff',
-                  boxShadow: '0 4px 14px rgba(139, 92, 246, 0.35)',
+                  
                   flexShrink: 0,
                 }}
               >
@@ -169,10 +169,10 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-main)' }}>
-                  256-Bit Encrypted Payments
+                  Secure checkout
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-                  Bank-grade security protocols
+                  Demo payment - no real charge is made
                 </div>
               </div>
             </div>
@@ -190,7 +190,7 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
               gap: '40px',
             }}
           >
-            {/* Brand Story & Newsletter */}
+            {/* Brand & newsletter */}
             <div style={{ gridColumn: 'span 1' }}>
               <div
                 onClick={() => {
@@ -210,23 +210,23 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                     width: '34px',
                     height: '34px',
                     borderRadius: '8px',
-                    background: 'var(--primary-gradient)',
+                    background: '#2563eb',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Sparkles size={18} color="#ffffff" />
+                  <ShoppingBag size={18} color="#ffffff" />
                 </div>
                 <span
                   style={{
                     fontFamily: 'var(--font-heading)',
-                    fontWeight: 900,
-                    fontSize: '1.35rem',
-                    letterSpacing: '-0.03em',
+                    fontWeight: 700,
+                    fontSize: '1.3rem',
+                    letterSpacing: '-0.02em',
                   }}
                 >
-                  <span className="gradient-text">NEXUS</span> LUXE
+                  <span className="gradient-text">Nexus</span> Store
                 </span>
               </div>
 
@@ -238,14 +238,14 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                   marginBottom: '20px',
                 }}
               >
-                Elevating everyday living with premium electronics, cutting-edge audio, titanium wearables, and gaming craftsmanship.
+                Online store for electronics, audio, smart watches, gaming gear and fashion.
               </p>
 
-              {/* VIP Newsletter Box */}
+              {/* Newsletter */}
               <form onSubmit={handleSubscribe} style={{ display: 'flex', gap: '8px' }}>
                 <input
                   type="email"
-                  placeholder="Enter email for 15% off..."
+                  placeholder="Your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="form-control"
@@ -296,15 +296,15 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
             {/* Customer Care */}
             <div>
               <h4 style={{ fontSize: '0.96rem', fontWeight: 700, marginBottom: '16px' }}>
-                Customer Experience
+                Help
               </h4>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {[
-                  { label: 'Track Active Orders', view: 'profile' },
-                  { label: 'Wishlist & Favorites', view: 'profile' },
-                  { label: 'Browse New Releases', view: 'shop' },
-                  { label: 'Shipping & Delivery Policy', view: 'home' },
-                  { label: 'Returns & Cancellation Hub', view: 'cart' },
+                  { label: 'Track your orders', view: 'profile' },
+                  { label: 'Wishlist', view: 'profile' },
+                  { label: 'Browse products', view: 'shop' },
+                  { label: 'Shipping info', view: 'home' },
+                  { label: 'Returns and cancellations', view: 'cart' },
                 ].map((item, idx) => (
                   <li key={idx}>
                     <button
@@ -331,13 +331,13 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
               </ul>
             </div>
 
-            {/* VIP Concierge & Security */}
+            {/* Contact */}
             <div>
               <h4 style={{ fontSize: '0.96rem', fontWeight: 700, marginBottom: '16px' }}>
-                24/7 VIP Concierge
+                Contact us
               </h4>
               <p style={{ fontSize: '0.86rem', color: 'var(--text-body)', lineHeight: 1.6, marginBottom: '12px' }}>
-                Need personalized assistance with an order or product recommendation?
+                Questions about an order or a product? Email us:
               </p>
               <div
                 style={{
@@ -351,10 +351,10 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
                 }}
               >
                 <Headphones size={18} />
-                <span>support@nexusluxe.com</span>
+                <span>support@nexusstore.com</span>
               </div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                {['VISA', 'MASTERCARD', 'APPLE PAY', 'UPI', 'PAYPAL'].map((pay) => (
+                {['Visa', 'Mastercard', 'UPI', 'PayPal'].map((pay) => (
                   <span
                     key={pay}
                     style={{
@@ -395,7 +395,7 @@ const Footer = ({ setCurrentView, setSelectedCategory }) => {
           }}
         >
           <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
-            &copy; {new Date().getFullYear()} NEXUS LUXE E-Commerce Inc. All rights reserved. Crafted with precision.
+            &copy; {new Date().getFullYear()} Nexus Store. All rights reserved.
           </div>
 
           <button

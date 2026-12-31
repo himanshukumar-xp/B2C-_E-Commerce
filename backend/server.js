@@ -18,7 +18,7 @@ if (process.env.NODE_ENV !== 'test') {
       const Product = require('./models/Product');
       const count = await Product.countDocuments();
       if (count === 0) {
-        console.log('🌱 No products found in database. Auto-seeding initial catalog...');
+        console.log('No products found in database. Auto-seeding initial catalog...');
         const seedData = require('./seeder');
         await seedData();
       }
@@ -137,13 +137,13 @@ app.use((err, req, res, next) => {
 let server;
 if (process.env.NODE_ENV !== 'test') {
   server = app.listen(PORT, () => {
-    console.log(`🌟 Nexus E-Commerce Server running on http://localhost:${PORT}`);
+    console.log(`Nexus E-Commerce Server running on http://localhost:${PORT}`);
   });
 }
 
 // Graceful shutdown
 process.on('SIGINT', async () => {
-  console.log('\n🛑 Gracefully shutting down...');
+  console.log('\nGracefully shutting down...');
   if (server) server.close();
   await disconnectDB();
   process.exit(0);

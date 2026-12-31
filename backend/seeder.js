@@ -11,7 +11,7 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const sampleProducts = [
   {
     title: 'Aura Pro Wireless ANC Headphones',
-    description: 'Immerse yourself in pristine studio-grade acoustics. Engineered with hybrid active noise cancellation, custom 40mm titanium drivers, transparency mode, and an industry-leading 45-hour battery life.',
+    description: 'Wireless headphones with hybrid noise cancellation, 40mm drivers, transparency mode and up to 45 hours of battery life.',
     price: 299.99,
     discountPrice: 249.99,
     category: 'Audio & Sound',
@@ -95,8 +95,8 @@ const sampleProducts = [
     ],
   },
   {
-    title: 'Zenith OLED 34" Curved Gaming Monitor',
-    description: 'Breathtaking 34-inch QD-OLED ultra-wide monitor with 175Hz refresh rate, 0.03ms response time, 99.3% DCI-P3 color gamut, and immersive 1800R curvature.',
+    title: 'Zenith OLED 34"Curved Gaming Monitor',
+    description: '34-inch QD-OLED ultra-wide monitor, 175Hz refresh rate, 0.03ms response time and 1800R curvature.',
     price: 899.99,
     discountPrice: 799.99,
     category: 'Electronics',
@@ -132,7 +132,7 @@ const sampleProducts = [
     isFeatured: true,
     specs: [
       { key: 'Material', value: 'Full-Grain Italian Leather' },
-      { key: 'Laptop Compartment', value: 'Up to 16" MacBook Pro' },
+      { key: 'Laptop Compartment', value: 'Up to 16"MacBook Pro' },
       { key: 'Volume', value: '22 Liters' },
     ],
   },
@@ -158,7 +158,7 @@ const sampleProducts = [
   },
   {
     title: 'AromaPulse Ultrasonic Diffuser & Lamp',
-    description: 'Sculpted from handcrafted ceramic and natural walnut wood. Emits soothing ambient ambient LED warmth alongside whisper-quiet ultrasonic essential oil diffusion for optimal tranquility.',
+    description: 'Ceramic diffuser with a walnut-wood base and a warm LED light. Can be used as an ultrasonic essential-oil diffuser.',
     price: 64.99,
     discountPrice: 49.99,
     category: 'Home & Living',
@@ -262,12 +262,12 @@ const seedData = async () => {
   try {
     await connectDB();
 
-    console.log('🧹 Clearing previous collections...');
+    console.log('Clearing previous collections...');
     await Order.deleteMany({});
     await Product.deleteMany({});
     await User.deleteMany({});
 
-    console.log('👤 Seeding default users...');
+    console.log('Seeding default users...');
     const adminUser = await User.create({
       name: 'Nexus Admin',
       email: 'admin@nexus.com',
@@ -300,9 +300,9 @@ const seedData = async () => {
       },
     });
 
-    console.log(`✅ Users created: Admin (${adminUser.email}) and Demo Customer (${demoCustomer.email})`);
+    console.log(`Users created: Admin (${adminUser.email}) and Demo Customer (${demoCustomer.email})`);
 
-    console.log('📦 Seeding products catalog...');
+    console.log('Seeding products catalog...');
     const productsWithUser = sampleProducts.map((p) => ({
       ...p,
       user: adminUser._id,
@@ -310,17 +310,17 @@ const seedData = async () => {
         {
           name: 'Sarah Chen',
           rating: 5,
-          comment: 'Absolutely phenomenal build quality and performance! Fast shipping too.',
+          comment: 'Good build quality and fast delivery.',
           user: demoCustomer._id,
         },
       ],
     }));
 
     const createdProducts = await Product.insertMany(productsWithUser);
-    console.log(`✅ Seeded ${createdProducts.length} rich products successfully!`);
+    console.log(`Seeded ${createdProducts.length} products successfully!`);
 
     // Create a demo historical order for Alex so order history isn't empty!
-    console.log('🧾 Creating demo historical order...');
+    console.log('Creating demo historical order...');
     await Order.create({
       user: demoCustomer._id,
       orderItems: [
@@ -358,15 +358,15 @@ const seedData = async () => {
       isDelivered: true,
       deliveredAt: new Date(Date.now() - 86400000),
     });
-    console.log('✅ Demo order created!');
+    console.log('Demo order created!');
 
-    console.log('🎉 Database seeding complete!');
+    console.log('Database seeding complete!');
     if (process.argv[1] && process.argv[1].endsWith('seeder.js')) {
       await disconnectDB();
       process.exit(0);
     }
   } catch (error) {
-    console.error('❌ Error during seeding:', error.message);
+    console.error('Error during seeding:', error.message);
     if (process.argv[1] && process.argv[1].endsWith('seeder.js')) {
       await disconnectDB();
       process.exit(1);

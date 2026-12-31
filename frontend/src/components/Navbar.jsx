@@ -9,7 +9,7 @@ import {
   LogOut,
   Package,
   Layers,
-  Sparkles,
+  ShoppingBag,
   ChevronDown,
   Heart,
   Laptop,
@@ -21,7 +21,6 @@ import {
   Tag,
   Sun,
   Moon,
-  Zap,
   Check,
   Coins,
   ShieldCheck,
@@ -139,10 +138,10 @@ const Navbar = ({
 
   return (
     <header style={{ position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
-      {/* Top Ambient Announcement Ticker */}
+      {/* Top announcement bar */}
       <div
         style={{
-          background: 'linear-gradient(90deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%)',
+          background: '#1e3a5f',
           color: '#ffffff',
           fontSize: '0.78rem',
           fontWeight: 600,
@@ -164,9 +163,9 @@ const Navbar = ({
                 textTransform: 'uppercase',
               }}
             >
-              FLASH DEAL
+              Offer
             </span>
-            <span>Get 20% OFF sitewide with coupon</span>
+            <span>Get 20% off with this code:</span>
             <button
               onClick={handleCopyCoupon}
               style={{
@@ -187,7 +186,7 @@ const Navbar = ({
               onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)')}
             >
               {copiedCoupon ? <Check size={12} /> : <Tag size={12} />}
-              <span>{copiedCoupon ? 'COPIED!' : 'SAVE20'}</span>
+              <span>{copiedCoupon ? 'Copied' : 'SAVE20'}</span>
             </button>
           </div>
 
@@ -201,21 +200,19 @@ const Navbar = ({
             }}
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <Zap size={13} color="#fef08a" /> Free Global Express Shipping &gt; $50
+              <ShieldCheck size={13} /> Free shipping over $50
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <ShieldCheck size={13} color="#86efac" /> 100% Authentic Guarantee
+              Easy returns within 30 days
             </span>
           </div>
         </div>
       </div>
 
-      {/* Main Glass Navigation Bar */}
+      {/* Main navigation bar */}
       <div
         style={{
-          backgroundColor: 'var(--bg-glass)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          backgroundColor: 'var(--bg-surface)',
           borderBottom: '1px solid var(--border-subtle)',
           boxShadow: 'var(--shadow-sm)',
           transition: 'all 0.3s ease',
@@ -249,39 +246,36 @@ const Navbar = ({
                 style={{
                   width: '38px',
                   height: '38px',
-                  borderRadius: '10px',
-                  background: 'var(--primary-gradient)',
+                  borderRadius: '8px',
+                  background: '#2563eb',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(99, 102, 241, 0.45)',
                   position: 'relative',
                 }}
               >
-                <Sparkles size={20} color="#ffffff" />
+                <ShoppingBag size={20} color="#ffffff" />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span
                   style={{
                     fontFamily: 'var(--font-heading)',
-                    fontWeight: 900,
-                    fontSize: '1.45rem',
-                    letterSpacing: '-0.03em',
+                    fontWeight: 700,
+                    fontSize: '1.35rem',
+                    letterSpacing: '-0.02em',
                     lineHeight: 1.05,
                   }}
                 >
-                  <span className="gradient-text">NEXUS</span>
+                  <span className="gradient-text">Nexus</span>
                 </span>
                 <span
                   style={{
-                    fontSize: '0.62rem',
-                    letterSpacing: '0.24em',
-                    fontWeight: 700,
+                    fontSize: '0.68rem',
+                    fontWeight: 600,
                     color: 'var(--text-dim)',
-                    textTransform: 'uppercase',
                   }}
                 >
-                  LUXE STORE
+                  online store
                 </span>
               </div>
             </div>
@@ -312,7 +306,7 @@ const Navbar = ({
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Search ultra-luxury tech, audio, gaming & style..."
+                  placeholder="Search products, brands and categories..."
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -475,13 +469,13 @@ const Navbar = ({
                   e.currentTarget.style.transform = 'rotate(0deg)';
                 }}
               >
-                {theme === 'dark' ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="#6366f1" />}
+                {theme === 'dark' ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="#2563eb" />}
               </button>
 
               {/* SuperCoins Pill */}
               <div
                 className="supercoin-pill"
-                title="Your Nexus SuperCoins Rewards Balance"
+                title="Your SuperCoins balance"
                 style={{ display: 'flex', alignItems: 'center', gap: '5px', cursor: 'default' }}
               >
                 <Coins size={14} color="#f59e0b" />

@@ -32,9 +32,9 @@ const makeRequest = (options, postData = null) => {
 };
 
 async function runPhase6Test() {
-  console.log('🧪 ================================================================');
-  console.log('🧪 RUNNING PHASE 6 TEST: Cart, Checkout & Demo Payment Gateway Flow');
-  console.log('🧪 ================================================================');
+  console.log('================================================================');
+  console.log('RUNNING PHASE 6 TEST: Cart, Checkout & Demo Payment Gateway Flow');
+  console.log('================================================================');
 
   let server;
   const testPort = 5996;
@@ -117,7 +117,7 @@ async function runPhase6Test() {
       throw new Error(`Order placement failed: ${JSON.stringify(orderRes.data)}`);
     }
     const orderId = orderRes.data.order._id;
-    console.log(`✅ Order initialized: ID ${orderId} | Total Due: $${total} (Status: ${orderRes.data.order.status})`);
+    console.log(`Order initialized: ID ${orderId} | Total Due: $${total} (Status: ${orderRes.data.order.status})`);
 
     // 4. Simulate Demo Payment Gateway (Card Simulation)
     console.log('▶ Step 2: Executing Demo Payment via Simulated Card Gateway...');
@@ -143,7 +143,7 @@ async function runPhase6Test() {
     if (payRes.statusCode !== 200 || !payRes.data.order.isPaid || payRes.data.order.status !== 'Processing') {
       throw new Error(`Payment processing failed: ${JSON.stringify(payRes.data)}`);
     }
-    console.log('✅ Demo Payment Authorized & Confirmed!');
+    console.log('Demo Payment Authorized & Confirmed!');
     console.log(`   Transaction ID: ${payRes.data.order.paymentResult.id}`);
     console.log(`   Status: ${payRes.data.order.status}`);
     console.log(`   Paid At: ${payRes.data.order.paidAt}`);
@@ -154,12 +154,12 @@ async function runPhase6Test() {
     if (updatedProduct.stock !== initialStock - 2) {
       throw new Error(`Stock deduction failed: expected ${initialStock - 2}, got ${updatedProduct.stock}`);
     }
-    console.log(`✅ Stock accurately reduced from ${initialStock} to ${updatedProduct.stock}!`);
+    console.log(`Stock accurately reduced from ${initialStock} to ${updatedProduct.stock}!`);
 
-    console.log('\n🎉 PHASE 6 TESTS PASSED PERFECTLY!\n');
+    console.log('\nPHASE 6 TESTS passed.\n');
     process.exitCode = 0;
   } catch (err) {
-    console.error('\n❌ PHASE 6 TEST FAILED:', err.message);
+    console.error('\nPHASE 6 TEST FAILED:', err.message);
     process.exitCode = 1;
   } finally {
     if (server) server.close();

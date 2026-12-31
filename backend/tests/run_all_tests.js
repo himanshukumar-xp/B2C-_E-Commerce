@@ -10,9 +10,9 @@ const tests = [
   'security.test.js',
 ];
 
-console.log('🚀 ========================================================');
-console.log('🚀 RUNNING ALL E-COMMERCE FULL-STACK TEST SUITES');
-console.log('🚀 ========================================================\n');
+console.log('========================================================');
+console.log('RUNNING ALL E-COMMERCE FULL-STACK TEST SUITES');
+console.log('========================================================\n');
 
 let failed = false;
 
@@ -21,20 +21,20 @@ for (const testFile of tests) {
   console.log(`\n▶ Starting Test Suite: ${testFile}...`);
   try {
     execSync(`node "${testPath}"`, { stdio: 'inherit' });
-    console.log(`✅ ${testFile} PASSED!\n`);
+    console.log(`${testFile} passed.\n`);
   } catch (err) {
-    console.error(`❌ ${testFile} FAILED!`);
+    console.error(`${testFile} failed.`);
     failed = true;
     break;
   }
 }
 
 if (failed) {
-  console.error('\n❌ ONE OR MORE TEST SUITES FAILED.\n');
+  console.error('\nONE OR MORE TEST SUITES FAILED.\n');
   process.exit(1);
 } else {
-  console.log('\n🏆 ========================================================');
-  console.log('🏆 ALL TEST SUITES PASSED FLAWLESSLY WITH 100% SUCCESS!');
-  console.log('🏆 ========================================================\n');
+  console.log('\n========================================================');
+  console.log('ALL TEST SUITES passed.');
+  console.log('========================================================\n');
   process.exit(0);
 }
