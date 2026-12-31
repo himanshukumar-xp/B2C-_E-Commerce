@@ -259,11 +259,12 @@ proxy target in `frontend/vite.config.js` to match.
 
 1. Create a new Web Service from this repo and set **Root Directory** to `backend`.
 2. Build command: `npm install` — Start command: `node server.js`
-3. Add environment variables:
-   - `MONGO_URI` — a real MongoDB connection string (for example a free Atlas cluster;
-     allow access from anywhere `0.0.0.0/0` if you just want it to work). The local
-     embedded database (`MONGO_URI=embedded`) is only for your own machine — data
-     there is lost on every redeploy/restart on Render.
+3. Environment variables (only `MONGO_URI` really matters, and only for keeping data):
+   - `MONGO_URI` — optional for a demo deployment. If it is not set, the backend uses
+     its embedded local database and re-seeds the demo data on a fresh start; that
+     data is lost on redeploy/restart. For data that stays, use a real MongoDB
+     connection string (for example a free Atlas cluster; allow access from
+     anywhere `0.0.0.0/0` if you just want it to work).
    - `JWT_SECRET` — a long random secret.
    - `NODE_ENV` — `production`
    - `CLIENT_URL` — your frontend's Vercel address (the backend also accepts
@@ -278,9 +279,10 @@ proxy target in `frontend/vite.config.js` to match.
 
 1. Import this repo in Vercel and leave **Root Directory** as the repo root.
    The root `vercel.json` installs/builds `frontend/` and serves `frontend/dist`.
-2. Add this environment variable, then deploy (or redeploy after adding it):
-   - `VITE_API_URL` — your Render backend address including `/api`,
-     for example `https://b2c-e-commerce.onrender.com/api`
+2. Deploy. No environment variable is required: when the site is not on localhost,
+   the frontend defaults to `https://b2c-e-commerce.onrender.com/api`
+   (see `frontend/src/config.js`). To point it at a different backend, set
+   `VITE_API_URL` to that backend's `/api` address and redeploy.
 3. Open the Vercel deployment URL. The store now calls the Render backend directly.
 
 Backend-only on Vercel is still possible instead of Render: set Root Directory to
