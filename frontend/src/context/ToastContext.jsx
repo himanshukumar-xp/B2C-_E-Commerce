@@ -23,6 +23,7 @@ export const ToastProvider = ({ children }) => {
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
       <div
+        className="toast-stack"
         style={{
           position: 'fixed',
           bottom: '24px',

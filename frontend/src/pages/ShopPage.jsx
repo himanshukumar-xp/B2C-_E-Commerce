@@ -237,17 +237,10 @@ const ShopPage = ({
         </div>
 
         {/* Main Content: Sidebar + Products Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '270px 1fr',
-            gap: '28px',
-            alignItems: 'start',
-          }}
-        >
+        <div className="shop-layout">
           {/* Filters Sidebar */}
           <aside
-            className="glass-panel"
+            className="glass-panel shop-filters"
             style={{
               padding: '22px',
               borderRadius: 'var(--radius-xl)',
@@ -446,7 +439,7 @@ const ShopPage = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
                   gap: '20px',
                 }}
               >
@@ -486,7 +479,7 @@ const ShopPage = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
                   gap: '20px',
                 }}
               >

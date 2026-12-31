@@ -328,7 +328,7 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
                 </button>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '20px' }}>
                 {wishlist.map((productId) => {
                   const p = getAllProducts().find((x) => x._id === productId);
                   return (

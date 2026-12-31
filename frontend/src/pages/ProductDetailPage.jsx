@@ -224,7 +224,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
             gap: '40px',
             alignItems: 'start',
             marginBottom: '48px',

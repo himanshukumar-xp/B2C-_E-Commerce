@@ -244,7 +244,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))',
           gap: '10px',
           marginBottom: '28px',
         }}
@@ -286,7 +286,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
 
       {/* Card Option Visualizer */}
       {paymentMethod === 'Card' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '28px', marginBottom: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '28px', marginBottom: '24px' }}>
           {/* 3D Realistic Card Preview */}
           <div
             style={{

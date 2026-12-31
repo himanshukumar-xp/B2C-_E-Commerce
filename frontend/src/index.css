@@ -486,3 +486,97 @@ button, input, select, textarea {
   padding: 16px;
   animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Shop layout (sidebar + grid). Inline styles on the aside still set its
+   desktop look; the media queries below override only what must change. */
+.shop-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ---------- Mobile / responsive ---------- */
+img {
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .nav-announce-right {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+  }
+  .shop-filters {
+    position: static !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  /* Navbar: logo + icons on the first row, search full-width below */
+  .nav-main-row {
+    height: auto !important;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    row-gap: 10px;
+  }
+  .nav-search {
+    order: 3;
+    flex-basis: 100% !important;
+    max-width: none !important;
+  }
+  .nav-icons {
+    margin-left: auto;
+  }
+
+  .hero-content {
+    padding: 24px !important;
+  }
+
+  .btn-lg {
+    padding: 12px 22px;
+    font-size: 0.98rem;
+  }
+
+  /* 16px inputs stop iOS Safari auto-zooming on focus */
+  .form-control,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .modal-overlay {
+    padding: 8px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .toast-stack {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+  .toast-stack > div {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  .glass-card:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .btn {
+    padding: 9px 16px;
+  }
+}

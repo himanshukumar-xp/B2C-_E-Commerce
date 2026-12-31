@@ -187,6 +187,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
             }}
           >
             <div
+              className="hero-content"
               style={{
                 padding: '44px',
                 zIndex: 2,
@@ -623,7 +624,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
                 gap: '20px',
               }}
             >
@@ -639,7 +640,7 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
                 gap: '20px',
               }}
             >

@@ -10,6 +10,9 @@ const { connectDB, disconnectDB } = require('./config/db');
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
+// Behind Render/Vercel's proxy: trust the first hop so req.ip is the real
+// client IP. Without this every visitor shares the proxy's IP rate-limit bucket.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Connect to Database in non-test mode & auto-seed if empty
@@ -148,7 +151,8 @@ app.use((req, res, next) => {
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error('Unhandled Error:', err);
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  const statusCode =
+    err.message === 'Blocked by CORS policy' ? 403 : res.statusCode === 200 ? 500 : res.statusCode;
   res.status(statusCode).json({
     success: false,
     message: err.message || 'Internal Server Error',
@@ -162,6 +166,9 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   server = app.listen(PORT, () => {
     console.log(`Nexus E-Commerce Server running on http://localhost:${PORT}`);
   });
+  // Keep connections alive a bit longer than typical load-balancer idle timeouts
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
 }
 
 // Graceful shutdown

@@ -154,7 +154,7 @@ const Navbar = ({
   };
 
   return (
-    <header style={{ position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
+    <header className="app-header" style={{ position: 'sticky', top: 0, zIndex: 1000, width: '100%' }}>
       {/* Top announcement bar */}
       <div
         style={{
@@ -208,6 +208,7 @@ const Navbar = ({
           </div>
 
           <div
+            className="nav-announce-right"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -237,6 +238,7 @@ const Navbar = ({
       >
         <div className="container">
           <div
+            className="nav-main-row"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -300,6 +302,7 @@ const Navbar = ({
             {/* Smart Search Bar with live auto-suggestions & shortcut */}
             <div
               ref={searchContainerRef}
+              className="nav-search"
               style={{
                 position: 'relative',
                 flex: '1',
@@ -459,7 +462,7 @@ const Navbar = ({
             </div>
 
             {/* Nav Clusters & Action Icons */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="nav-icons" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               {/* Theme Toggle Button */}
               <button
                 onClick={toggleTheme}
