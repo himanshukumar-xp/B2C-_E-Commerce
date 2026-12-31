@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { API_BASE } from '../config';
+import { API_BASE, apiFetch } from '../config';
 import {
   CreditCard,
   QrCode,
@@ -74,7 +74,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
         payerName: cardHolder || user?.name || 'Alex Johnson',
       };
 
-      const res = await fetch(`${API_BASE}/orders/${order._id}/pay`, {
+      const res = await apiFetch(`${API_BASE}/orders/${order._id}/pay`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

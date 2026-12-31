@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { API_BASE } from '../config';
+import { API_BASE, apiFetch } from '../config';
 import {
   PackagePlus,
   Image,
@@ -68,7 +68,7 @@ const AddProductPage = ({ onBack, onProductCreated }) => {
     try {
       const filteredSpecs = specs.filter((s) => s.key.trim() && s.value.trim());
 
-      const res = await fetch(`${API_BASE}/products`, {
+      const res = await apiFetch(`${API_BASE}/products`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

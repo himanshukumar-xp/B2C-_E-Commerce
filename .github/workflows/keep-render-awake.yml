@@ -1,0 +1,16 @@
+name: Keep Render backend awake
+
+# Render's free web services spin down after ~15 minutes without traffic.
+# Pinging the health endpoint every 10 minutes keeps this demo backend awake
+# so Vercel search/product requests don't hit a sleeping (or 503) service.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: curl -fsS --max-time 120 https://b2c-e-commerce.onrender.com/api/health || true

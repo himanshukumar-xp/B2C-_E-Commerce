@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { API_BASE } from '../config';
+import { API_BASE, apiFetch } from '../config';
 import {
   Star,
   ShoppingCart,
@@ -44,7 +44,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
   const fetchProduct = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/products/${productId}`);
+      const res = await apiFetch(`${API_BASE}/products/${productId}`);
       const data = await res.json();
       if (data.success) {
         setProduct(data.product);
@@ -132,7 +132,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
 
     setSubmittingReview(true);
     try {
-      const res = await fetch(`${API_BASE}/products/${productId}/reviews`, {
+      const res = await apiFetch(`${API_BASE}/products/${productId}/reviews`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

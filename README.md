@@ -353,3 +353,9 @@ See "Common first-run problems" in the setup section above. In short:
   `PORT` in `backend/.env`, the frontend (which calls port 5000) will also need its URLs updated.
 - Empty catalog after a restart with the in-memory fallback database: run `npm run seed`.
 - Edited `backend/.env`: restart the backend so the new values are used.
+- Deployed site shows no products / search finds nothing, and the backend URL returns
+  `503` with "This service has been suspended by its owner": the Render service is
+  suspended in the Render dashboard. No code change can fix that — open the service
+  in Render and click **Resume Service**, then redeploy. (A `503` while a free
+  service is waking up is normal for the first minute; the keep-awake workflow in
+  `.github/workflows/keep-render-awake.yml` pings `/api/health` every 10 minutes.)

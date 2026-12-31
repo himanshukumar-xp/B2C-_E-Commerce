@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { API_BASE } from '../config';
+import { API_BASE, apiFetch } from '../config';
 import {
   Search,
   ShoppingCart,
@@ -74,7 +74,7 @@ const Navbar = ({
 
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`${API_BASE}/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`);
+        const res = await apiFetch(`${API_BASE}/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`);
         const data = await res.json();
         if (data.success) {
           setSuggestions(data.products || []);

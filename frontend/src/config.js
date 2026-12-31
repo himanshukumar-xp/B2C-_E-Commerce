@@ -12,3 +12,32 @@ const DEFAULT_API_BASE = isLocalHost
   : 'https://b2c-e-commerce.onrender.com/api';
 
 export const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// fetch() wrapper: GET requests retry a couple of times on network errors / 5xx.
+// The free Render backend sleeps when idle and takes up to a minute to wake up,
+// so a single failed or 503 response shouldn't immediately empty the page.
+export async function apiFetch(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const attempts = method === 'GET' ? 3 : 1;
+  let lastError;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.status >= 500 && i < attempts) {
+        await sleep(2000 * i);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastError = err;
+      if (i < attempts) {
+        await sleep(2000 * i);
+      } else {
+        throw err;
+      }
+    }
+  }
+  throw lastError;
+}
