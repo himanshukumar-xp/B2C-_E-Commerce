@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
-import { SAMPLE_PRODUCTS } from '../data/products';
+import { getAllProducts } from '../data/products';
 import {
   Filter,
   SlidersHorizontal,
@@ -43,7 +43,7 @@ const ShopPage = ({
 
   // Same filtering/sorting applied to the bundled catalog when the API is unreachable.
   const applyLocalFilters = () => {
-    let list = [...SAMPLE_PRODUCTS];
+    let list = [...getAllProducts()];
     const q = (searchQuery || '').trim().toLowerCase();
     if (q) {
       list = list.filter((p) => [p.title, p.brand, p.description, p.category].join(' ').toLowerCase().includes(q));

@@ -587,3 +587,15 @@ export const SAMPLE_PRODUCTS = [
 ];
 
 export default SAMPLE_PRODUCTS;
+
+// Bundled catalog plus any products the user added on this device while
+// the backend was unreachable (see localStore.js).
+export function getAllProducts() {
+  let local = [];
+  try {
+    local = JSON.parse(localStorage.getItem('nexus_local_products') || '[]');
+  } catch {
+    local = [];
+  }
+  return [...local, ...SAMPLE_PRODUCTS];
+}

@@ -171,7 +171,9 @@ const ProductCard = ({ product, onViewDetails }) => {
             filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.12))',
           }}
           onError={(e) => {
-            e.target.src = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80';
+            if (!e.currentTarget.src.includes('picsum.photos')) {
+              e.currentTarget.src = `https://picsum.photos/seed/${product._id}/700/700`;
+            }
           }}
         />
 

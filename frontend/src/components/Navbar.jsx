@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { API_BASE, apiFetch } from '../config';
-import { SAMPLE_PRODUCTS } from '../data/products';
+import { getAllProducts } from '../data/products';
 import {
   Search,
   ShoppingCart,
@@ -86,7 +86,7 @@ const Navbar = ({
         // Backend unreachable: search the bundled catalog instead.
         const q = searchQuery.trim().toLowerCase();
         setSuggestions(
-          SAMPLE_PRODUCTS.filter((p) =>
+          getAllProducts().filter((p) =>
             [p.title, p.brand, p.description, p.category].join(' ').toLowerCase().includes(q)
           ).slice(0, 5)
         );

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
+import { getLocalOrders } from '../localStore';
 import {
   Trash2,
   Plus,
@@ -70,9 +71,12 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
       const data = await res.json();
       if (data.success) {
         setRecentOrders(data.orders || []);
+      } else {
+        setRecentOrders(getLocalOrders());
       }
     } catch (e) {
-      // silent
+      // Backend unreachable: show orders saved on this device.
+      setRecentOrders(getLocalOrders());
     } finally {
       setLoadingOrders(false);
     }

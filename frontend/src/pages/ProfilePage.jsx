@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
+import { getLocalOrders } from '../localStore';
 import {
   User,
   Package,
@@ -54,9 +55,13 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
         const data = await res.json();
         if (data.success) {
           setOrders(data.orders || []);
+        } else {
+          setOrders(getLocalOrders());
         }
       } catch (err) {
-        console.error('Error fetching orders:', err);
+        // Backend unreachable: show orders saved on this device.
+        console.error('Error fetching orders, using local orders:', err);
+        setOrders(getLocalOrders());
       } finally {
         setLoadingOrders(false);
       }

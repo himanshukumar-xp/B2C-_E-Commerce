@@ -25,7 +25,7 @@ import {
   Layers,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { SAMPLE_PRODUCTS } from '../data/products';
+import { getAllProducts } from '../data/products';
 import { useToast } from '../context/ToastContext';
 
 const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
@@ -70,28 +70,28 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
         if (prodData.success) {
           setFeaturedProducts(prodData.products || []);
         } else {
-          setFeaturedProducts(SAMPLE_PRODUCTS);
+          setFeaturedProducts(getAllProducts());
         }
         if (catData.success) {
           setCategories(catData.categories || []);
         } else {
           setCategories(
-            [...new Set(SAMPLE_PRODUCTS.map((p) => p.category))].map((name) => ({
+            [...new Set(getAllProducts().map((p) => p.category))].map((name) => ({
               name,
-              count: SAMPLE_PRODUCTS.filter((p) => p.category === name).length,
-              image: SAMPLE_PRODUCTS.find((p) => p.category === name)?.images?.[0],
+              count: getAllProducts().filter((p) => p.category === name).length,
+              image: getAllProducts().find((p) => p.category === name)?.images?.[0],
             }))
           );
         }
       } catch (err) {
         // Backend unreachable (e.g. Render asleep/suspended): show bundled catalog.
         console.error('Error fetching home data, using bundled catalog:', err);
-        setFeaturedProducts(SAMPLE_PRODUCTS);
+        setFeaturedProducts(getAllProducts());
         setCategories(
-          [...new Set(SAMPLE_PRODUCTS.map((p) => p.category))].map((name) => ({
+          [...new Set(getAllProducts().map((p) => p.category))].map((name) => ({
             name,
-            count: SAMPLE_PRODUCTS.filter((p) => p.category === name).length,
-            image: SAMPLE_PRODUCTS.find((p) => p.category === name)?.images?.[0],
+            count: getAllProducts().filter((p) => p.category === name).length,
+            image: getAllProducts().find((p) => p.category === name)?.images?.[0],
           }))
         );
       } finally {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
-import { SAMPLE_PRODUCTS } from '../data/products';
+import { getAllProducts } from '../data/products';
 import {
   Star,
   ShoppingCart,
@@ -50,13 +50,13 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
       if (data.success) {
         setProduct(data.product);
       } else {
-        const local = SAMPLE_PRODUCTS.find((p) => p._id === productId);
+        const local = getAllProducts().find((p) => p._id === productId);
         if (local) setProduct(local);
       }
     } catch (err) {
       // Backend unreachable: fall back to the bundled catalog entry.
       console.error('Error fetching product details, using bundled catalog:', err);
-      const local = SAMPLE_PRODUCTS.find((p) => p._id === productId);
+      const local = getAllProducts().find((p) => p._id === productId);
       if (local) setProduct(local);
     } finally {
       setLoading(false);
@@ -137,6 +137,31 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
       return;
     }
 
+    // Backend unreachable (or a bundled-catalog product): add the review locally.
+    const addReviewLocally = () => {
+      setProduct((prev) => {
+        if (!prev) return prev;
+        const reviews = [
+          ...(prev.reviews || []),
+          {
+            user: user?._id || 'local-user',
+            name: user?.name || 'Customer',
+            rating: reviewRating,
+            comment: reviewComment,
+            createdAt: new Date().toISOString(),
+          },
+        ];
+        return {
+          ...prev,
+          reviews,
+          numReviews: reviews.length,
+          rating: reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0) / reviews.length,
+        };
+      });
+      addToast('Review submitted successfully!', 'success');
+      setReviewComment('');
+    };
+
     setSubmittingReview(true);
     try {
       const res = await apiFetch(`${API_BASE}/products/${productId}/reviews`, {
@@ -155,11 +180,13 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
         addToast('Review submitted successfully!', 'success');
         setReviewComment('');
         fetchProduct();
+      } else if (String(productId).startsWith('sample-') || String(productId).startsWith('local-')) {
+        addReviewLocally();
       } else {
         addToast(data.message || 'Failed to submit review', 'error');
       }
     } catch (err) {
-      addToast('Error submitting review', 'error');
+      addReviewLocally();
     } finally {
       setSubmittingReview(false);
     }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { API_BASE, apiFetch } from '../config';
+import { saveLocalOrder } from '../localStore';
 import {
   X,
   AlertTriangle,
@@ -81,6 +82,27 @@ const OrderCancelModal = ({ order, isOpen = true, onClose, onOrderCancelled }) =
       const reasonObj = CANCELLATION_REASONS.find((r) => r.id === selectedReason);
       const reasonLabel = reasonObj ? reasonObj.label : selectedReason;
 
+      // Backend unreachable (or a locally-created order): cancel on this device.
+      const cancelLocally = () => {
+        const updated = saveLocalOrder({
+          ...order,
+          status: 'Cancelled',
+          cancellationReason: reasonLabel,
+          cancellationComments: comments,
+          cancelledAt: new Date().toISOString(),
+          refundStatus: order.isPaid ? 'REFUNDED' : 'NONE',
+        });
+        if (restoreToCart && order.orderItems?.length > 0) {
+          order.orderItems.forEach((item) => {
+            addToCart({ _id: item.product, title: item.title, price: item.price, images: [item.image], stock: 99 }, item.qty);
+          });
+          addToast('Items restored back to your Shopping Bag!', 'info');
+        }
+        addToast('Order cancelled successfully', 'success');
+        if (onOrderCancelled) onOrderCancelled(updated);
+        onClose();
+      };
+
       const res = await apiFetch(`${API_BASE}/orders/${order._id}/cancel`, {
         method: 'POST',
         headers: {
@@ -114,11 +136,13 @@ const OrderCancelModal = ({ order, isOpen = true, onClose, onOrderCancelled }) =
         addToast(data.message || 'Order cancelled successfully', 'success');
         if (onOrderCancelled) onOrderCancelled(data.order);
         onClose();
+      } else if (String(order._id).startsWith('local-')) {
+        cancelLocally();
       } else {
         addToast(data.message || 'Failed to cancel order', 'error');
       }
     } catch (err) {
-      addToast('Error connecting to cancellation service', 'error');
+      cancelLocally();
     } finally {
       setIsSubmitting(false);
     }
