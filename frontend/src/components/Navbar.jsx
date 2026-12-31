@@ -73,7 +73,7 @@ const Navbar = ({
 
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`);
+        const res = await fetch(`/api/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`);
         const data = await res.json();
         if (data.success) {
           setSuggestions(data.products || []);

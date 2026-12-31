@@ -135,9 +135,9 @@ MONGO_URI=embedded
 
 - Keep `MONGO_URI=embedded` for local running (uses the built-in database).
   Only change it if you want to use your own MongoDB, for example an Atlas connection string.
-- Keep `PORT=5000`. The frontend is set to call `http://localhost:5000` directly in
-  the source code, so changing the port will break the storefront until those URLs
-  are updated too.
+- Keep `PORT=5000` for local running. The frontend calls relative `/api` URLs and
+  Vite forwards them to this port (see `proxy` in `frontend/vite.config.js`), so if
+  you change `PORT`, update that proxy target to match.
 - You can change `JWT_SECRET` to any random text. If you edit `.env` later, restart
   the backend so the new values are picked up.
 
@@ -206,7 +206,8 @@ npm run build --prefix frontend   # creates frontend/dist
 npm run preview --prefix frontend # serves the build, address shown in terminal (default http://localhost:4173)
 ```
 
-Note the preview/production frontend still calls `http://localhost:5000`, so the
+The frontend calls relative `/api` URLs. For local `dev`/`preview`, Vite forwards
+them to the backend on port 5000 (see `proxy` in `frontend/vite.config.js`), so the
 backend must be running locally too.
 
 ### Common first-run problems
@@ -247,24 +248,33 @@ Set these in `backend/.env` (see `backend/.env.example`):
 | `MONGO_URI` | embedded | leave as `embedded` for the local database, or give a MongoDB connection string |
 | `CLIENT_URL` | - | optional extra frontend address allowed by CORS |
 
-One thing to know: the frontend currently calls `http://localhost:5000/api` directly
-in the source files. If you deploy it somewhere else, you will need to change those
-URLs to your real API address.
+The frontend calls relative `/api` URLs. Locally Vite proxies them to
+`http://localhost:5000`; on Vercel the rewrite in the root `vercel.json` sends
+`/api/*` to the backend function. If you change the backend `PORT` locally, update
+the proxy target in `frontend/vite.config.js` to match.
 
-## Deploying the backend to Vercel
+## Deploying to Vercel (frontend + backend in one project)
 
-`backend/vercel.json` deploys `backend/server.js` as a Vercel serverless function
-(`@vercel/node`), with all routes going to the Express app.
+The repo root `vercel.json` builds the frontend (`frontend/dist`) and rewrites
+`/api/*` to `api/index.js`, which loads the Express app from `backend/server.js`.
+Frontend and API are then served from the same domain, so no CORS setup is needed.
 
-1. Import this repo in Vercel and set the project's **Root Directory** to `backend`.
+1. Import this repo in Vercel and leave **Root Directory** as the repo root
+   (do not set it to `backend` — that is only for the optional backend-only setup below).
 2. Add these environment variables in the Vercel project settings:
-   - `MONGO_URI` — a real MongoDB connection string (for example Atlas). The local
-     embedded database does not work on Vercel, and the backend will fail with a
-     clear error if `MONGO_URI` is missing or still set to `embedded`.
+   - `MONGO_URI` — a real MongoDB connection string (for example a free Atlas cluster;
+     allow access from anywhere `0.0.0.0/0` if you just want it to work). The local
+     embedded database does not work on Vercel, and the backend fails with a clear
+     error if `MONGO_URI` is missing or still set to `embedded`.
    - `JWT_SECRET` — a long random secret.
    - `NODE_ENV` — `production`
-   - `CLIENT_URL` — the address your frontend is served from.
-3. Deploy. Your API base URL is then `https://<your-deployment>.vercel.app/api`.
+3. Deploy. Open the deployment URL for the store, and
+   `https://<your-deployment>.vercel.app/api/health` to check the API.
+   On the first API request with an empty database, the demo data is seeded automatically.
+
+Backend-only alternative: set Root Directory to `backend` instead — `backend/vercel.json`
+then deploys `server.js` alone as a function. In that setup set `CLIENT_URL` to your
+frontend's address and point the frontend at `https://<backend-deployment>/api`.
 
 ## API summary
 

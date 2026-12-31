@@ -63,7 +63,7 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
     if (!isAuthenticated || !user?.token) return;
     setLoadingOrders(true);
     try {
-      const res = await fetch('http://localhost:5000/api/orders/myorders', {
+      const res = await fetch('/api/orders/myorders', {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       const data = await res.json();

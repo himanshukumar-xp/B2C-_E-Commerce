@@ -80,7 +80,7 @@ const OrderCancelModal = ({ order, isOpen = true, onClose, onOrderCancelled }) =
       const reasonObj = CANCELLATION_REASONS.find((r) => r.id === selectedReason);
       const reasonLabel = reasonObj ? reasonObj.label : selectedReason;
 
-      const res = await fetch(`http://localhost:5000/api/orders/${order._id}/cancel`, {
+      const res = await fetch(`/api/orders/${order._id}/cancel`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

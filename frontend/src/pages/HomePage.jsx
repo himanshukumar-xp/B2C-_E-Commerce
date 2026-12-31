@@ -59,8 +59,8 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
     const fetchData = async () => {
       try {
         const [prodRes, catRes] = await Promise.all([
-          fetch('http://localhost:5000/api/products?limit=12'),
-          fetch('http://localhost:5000/api/products/categories'),
+          fetch('/api/products?limit=12'),
+          fetch('/api/products/categories'),
         ]);
         const prodData = await prodRes.json();
         const catData = await catRes.json();

@@ -52,7 +52,7 @@ const ShopPage = ({
         if (inStockOnly) params.append('inStock', 'true');
         if (sortBy) params.append('sort', sortBy === 'popularity' ? 'rating' : sortBy);
 
-        const res = await fetch(`http://localhost:5000/api/products?${params.toString()}`);
+        const res = await fetch(`/api/products?${params.toString()}`);
         const data = await res.json();
         if (data.success) {
           let list = data.products || [];

@@ -67,7 +67,7 @@ const AddProductPage = ({ onBack, onProductCreated }) => {
     try {
       const filteredSpecs = specs.filter((s) => s.key.trim() && s.value.trim());
 
-      const res = await fetch('http://localhost:5000/api/products', {
+      const res = await fetch('/api/products', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

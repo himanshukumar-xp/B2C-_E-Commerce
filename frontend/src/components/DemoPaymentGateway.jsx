@@ -73,7 +73,7 @@ const DemoPaymentGateway = ({ order, onPaymentSuccess, onSuccess, onCancel }) =>
         payerName: cardHolder || user?.name || 'Alex Johnson',
       };
 
-      const res = await fetch(`http://localhost:5000/api/orders/${order._id}/pay`, {
+      const res = await fetch(`/api/orders/${order._id}/pay`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

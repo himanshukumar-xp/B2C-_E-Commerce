@@ -43,7 +43,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
   const fetchProduct = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${productId}`);
+      const res = await fetch(`/api/products/${productId}`);
       const data = await res.json();
       if (data.success) {
         setProduct(data.product);
@@ -131,7 +131,7 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
 
     setSubmittingReview(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${productId}/reviews`, {
+      const res = await fetch(`/api/products/${productId}/reviews`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
