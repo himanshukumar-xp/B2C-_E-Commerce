@@ -135,7 +135,8 @@ app.use((err, req, res, next) => {
 });
 
 let server;
-if (process.env.NODE_ENV !== 'test') {
+// On Vercel the exported app is used as a serverless handler, so don't listen on a port there.
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   server = app.listen(PORT, () => {
     console.log(`Nexus E-Commerce Server running on http://localhost:${PORT}`);
   });

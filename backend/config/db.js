@@ -21,6 +21,9 @@ const connectDB = async () => {
     let mongoUri = process.env.MONGO_URI;
 
     if (!mongoUri || mongoUri === 'embedded') {
+      if (process.env.VERCEL) {
+        throw new Error('MONGO_URI must be set to a real MongoDB connection string on Vercel (the embedded local database does not work in serverless).');
+      }
       if (!mongod) {
         console.log('Initializing local embedded MongoDB engine...');
         const { MongoMemoryServer } = require('mongodb-memory-server');

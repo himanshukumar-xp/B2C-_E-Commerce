@@ -251,6 +251,21 @@ One thing to know: the frontend currently calls `http://localhost:5000/api` dire
 in the source files. If you deploy it somewhere else, you will need to change those
 URLs to your real API address.
 
+## Deploying the backend to Vercel
+
+`backend/vercel.json` deploys `backend/server.js` as a Vercel serverless function
+(`@vercel/node`), with all routes going to the Express app.
+
+1. Import this repo in Vercel and set the project's **Root Directory** to `backend`.
+2. Add these environment variables in the Vercel project settings:
+   - `MONGO_URI` — a real MongoDB connection string (for example Atlas). The local
+     embedded database does not work on Vercel, and the backend will fail with a
+     clear error if `MONGO_URI` is missing or still set to `embedded`.
+   - `JWT_SECRET` — a long random secret.
+   - `NODE_ENV` — `production`
+   - `CLIENT_URL` — the address your frontend is served from.
+3. Deploy. Your API base URL is then `https://<your-deployment>.vercel.app/api`.
+
 ## API summary
 
 - `GET /api/health` — API status
