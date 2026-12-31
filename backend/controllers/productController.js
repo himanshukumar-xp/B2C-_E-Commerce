@@ -85,8 +85,10 @@ const getProducts = async (req, res) => {
     const products = await Product.find(query)
       .sort(sortOption)
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
+    res.set('Cache-Control', 'public, max-age=30');
     res.json({
       success: true,
       total,
@@ -122,6 +124,7 @@ const getCategories = async (req, res) => {
       image: c.sampleImage,
     }));
 
+    res.set('Cache-Control', 'public, max-age=60');
     res.json({ success: true, categories: formatted });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -133,7 +136,8 @@ const getCategories = async (req, res) => {
 // @access  Public
 const getFeaturedProducts = async (req, res) => {
   try {
-    const products = await Product.find({ isFeatured: true }).limit(8);
+    const products = await Product.find({ isFeatured: true }).limit(8).lean();
+    res.set('Cache-Control', 'public, max-age=30');
     res.json({ success: true, products });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -149,7 +153,7 @@ const getProductById = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid product ID format' });
     }
 
-    const product = await Product.findById(req.params.id).populate('user', 'name email avatar');
+    const product = await Product.findById(req.params.id).populate('user', 'name email avatar').lean();
     if (product) {
       res.json({ success: true, product });
     } else {

@@ -15,18 +15,32 @@ export const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE).repla
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// fetch() wrapper: per-attempt timeout, optional caller AbortSignal, and one
-// quick retry for GETs on network errors / 5xx. Kept short so that when the
-// backend is down (Render asleep/suspended) the UI falls back to local data
-// in about a second instead of stalling for seconds on every keystroke.
+// fetch() wrapper: short per-attempt timeout (4s), optional caller
+// AbortSignal, one quick retry for GETs on errors/5xx, and a 15-second
+// in-memory cache for successful GETs (keyed by URL + Authorization header,
+// cleared by any successful non-GET). Kept short so that when the backend
+// is down (Render asleep/suspended) the UI falls back to local data fast
+// instead of stalling on every keystroke, while repeat navigations
+// (home/shop/search) reuse responses instead of refetching.
+const getCache = new Map();
+const GET_CACHE_TTL_MS = 15000;
+
 export async function apiFetch(url, options = {}) {
   const { signal: callerSignal, ...rest } = options;
   const method = (rest.method || 'GET').toUpperCase();
+  const cacheKey =
+    method === 'GET' ? `${url}|${(rest.headers && rest.headers.Authorization) || ''}` : null;
+  if (cacheKey) {
+    const hit = getCache.get(cacheKey);
+    if (hit && Date.now() - hit.time < GET_CACHE_TTL_MS) {
+      return hit.res.clone();
+    }
+  }
   const attempts = method === 'GET' ? 2 : 1;
   let lastError;
   for (let i = 1; i <= attempts; i++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), 4000);
     const onCallerAbort = () => controller.abort();
     if (callerSignal) {
       if (callerSignal.aborted) {
@@ -40,8 +54,19 @@ export async function apiFetch(url, options = {}) {
       clearTimeout(timer);
       if (callerSignal) callerSignal.removeEventListener('abort', onCallerAbort);
       if (res.status >= 500 && i < attempts) {
-        await sleep(800);
+        await sleep(500);
         continue;
+      }
+      if (res.ok) {
+        if (cacheKey && res.status === 200) {
+          try {
+            getCache.set(cacheKey, { time: Date.now(), res: res.clone() });
+          } catch {
+            // response already consumed somehow; skip caching
+          }
+        } else if (method !== 'GET') {
+          getCache.clear();
+        }
       }
       return res;
     } catch (err) {
@@ -50,7 +75,7 @@ export async function apiFetch(url, options = {}) {
       lastError = err;
       if (callerSignal?.aborted) throw err;
       if (i < attempts) {
-        await sleep(800);
+        await sleep(500);
       } else {
         throw err;
       }

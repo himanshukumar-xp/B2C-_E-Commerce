@@ -152,7 +152,7 @@ const getOrderById = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid order ID format' });
     }
 
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
+    const order = await Order.findById(req.params.id).populate('user', 'name email').lean();
 
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
@@ -270,7 +270,7 @@ const updateOrderToPaid = async (req, res) => {
 // @access  Private
 const getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 }).lean();
     res.json({ success: true, count: orders.length, orders });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -284,7 +284,7 @@ const getAllOrders = async (req, res) => {
   try {
     const orders = await Order.find({})
       .populate('user', 'id name email')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 }).lean();
     res.json({ success: true, count: orders.length, orders });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

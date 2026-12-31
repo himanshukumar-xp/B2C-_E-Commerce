@@ -19,7 +19,8 @@ const ProductCard = ({ product, onViewDetails }) => {
 
   const effectivePrice = product.discountPrice || product.price;
   const wishlisted = isWishlisted(product._id);
-  const mainImage = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : (product.image || '');
+  //_cards are ~300px wide, so ask Unsplash for a 480px image instead of 1000px
+const mainImage = (Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : (product.image || '')).replace('w=1000', 'w=480');
 
   const handleAddToCart = (e) => {
     e.stopPropagation();

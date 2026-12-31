@@ -336,7 +336,7 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
                       {p ? (
                         <>
                           <img
-                            src={p.images?.[0] || p.image || ''}
+                            src={(p.images?.[0] || p.image || '').replace('w=1000', 'w=480')}
                             alt={p.title}
                             loading="lazy"
                             onError={(e) => {

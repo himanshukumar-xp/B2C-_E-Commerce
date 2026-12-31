@@ -101,10 +101,11 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
   const savings = product.discountPrice ? (product.price - product.discountPrice).toFixed(2) : null;
   const wishlisted = isWishlisted(product._id);
 
-  const imagesList =
+  const imagesList = (
     Array.isArray(product.images) && product.images.length > 0
       ? product.images
-      : [product.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80'];
+      : [product.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80']
+  ).map((src) => (typeof src === 'string' ? src.replace('w=1000', 'w=800') : src));
 
   const handleAddToCart = () => {
     addToCart(product, quantity);

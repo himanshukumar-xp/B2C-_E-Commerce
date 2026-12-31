@@ -358,4 +358,4 @@ See "Common first-run problems" in the setup section above. In short:
   suspended in the Render dashboard. No code change can fix that — open the service
   in Render and click **Resume Service**, then redeploy. (A `503` while a free
   service is waking up is normal for the first minute; the keep-awake workflow in
-  `.github/workflows/keep-render-awake.yml` pings `/api/health` every 10 minutes.)
+  `.github/workflows/keep-render-awake.yml` pings `/api/health` every 5 minutes.)

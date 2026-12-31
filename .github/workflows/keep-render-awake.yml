@@ -1,11 +1,11 @@
 name: Keep Render backend awake
 
 # Render's free web services spin down after ~15 minutes without traffic.
-# Pinging the health endpoint every 10 minutes keeps this demo backend awake
+# Pinging the health endpoint every 5 minutes keeps this demo backend awake
 # so Vercel search/product requests don't hit a sleeping (or 503) service.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
   # Also run once when this workflow file changes, so setup problems are visible right away.
   push:

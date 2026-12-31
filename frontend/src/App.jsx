@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './context/ToastContext';
@@ -6,14 +6,16 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 
-import HomePage from './pages/HomePage';
-import ShopPage from './pages/ShopPage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import OrderSuccessPage from './pages/OrderSuccessPage';
-import ProfilePage from './pages/ProfilePage';
-import AddProductPage from './pages/AddProductPage';
+// Pages are lazy-loaded so the first paint downloads only the shell +
+// current page, not every page's code.
+const HomePage = lazy(() => import('./pages/HomePage'));
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const AddProductPage = lazy(() => import('./pages/AddProductPage'));
 import './App.css';
 
 function MainApp() {
@@ -103,6 +105,13 @@ function MainApp() {
       />
 
       <main className="main-content">
+        <Suspense
+          fallback={
+            <div className="container" style={{ padding: '24px 20px' }}>
+              <div className="skeleton" style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
+            </div>
+          }
+        >
         {currentView === 'home' && (
           <HomePage
             onNavigateShop={handleNavigateShop}
@@ -166,6 +175,7 @@ function MainApp() {
             onProductCreated={handleProductCreated}
           />
         )}
+        </Suspense>
       </main>
 
       <Footer
