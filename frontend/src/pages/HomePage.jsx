@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { API_BASE } from '../config';
 import {
   Sparkles,
   ArrowRight,
@@ -59,8 +60,8 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
     const fetchData = async () => {
       try {
         const [prodRes, catRes] = await Promise.all([
-          fetch('/api/products?limit=12'),
-          fetch('/api/products/categories'),
+          fetch(`${API_BASE}/products?limit=12`),
+          fetch(`${API_BASE}/products/categories`),
         ]);
         const prodData = await prodRes.json();
         const catData = await catRes.json();

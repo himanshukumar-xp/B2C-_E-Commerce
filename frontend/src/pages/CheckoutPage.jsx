@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE } from '../config';
 import {
   MapPin,
   CheckCircle2,
@@ -71,7 +72,7 @@ const CheckoutPage = ({ onBack, onOrderComplete, onOpenAuth }) => {
 
     setPlacingOrder(true);
     try {
-      const res = await fetch('/api/orders', {
+      const res = await fetch(`${API_BASE}/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

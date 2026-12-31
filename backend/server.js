@@ -51,12 +51,21 @@ const allowedOrigins = [
   'http://127.0.0.1:5000',
 ];
 if (process.env.CLIENT_URL) {
-  allowedOrigins.push(process.env.CLIENT_URL);
+  // CLIENT_URL may be a single origin or a comma-separated list
+  allowedOrigins.push(...process.env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean));
 }
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+    let isVercelOrigin = false;
+    if (origin) {
+      try {
+        isVercelOrigin = new URL(origin).hostname.endsWith('.vercel.app');
+      } catch (e) {
+        isVercelOrigin = false;
+      }
+    }
+    if (!origin || allowedOrigins.includes(origin) || isVercelOrigin || process.env.NODE_ENV !== 'production') {
       callback(null, true);
     } else {
       callback(new Error('Blocked by CORS policy'));
@@ -82,6 +91,15 @@ app.use('/api/auth/register', authLimiter);
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
+
+// Root route, so visiting the deployed API URL does not look like an error
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Nexus Store API is running',
+    health: '/api/health',
+  });
+});
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {

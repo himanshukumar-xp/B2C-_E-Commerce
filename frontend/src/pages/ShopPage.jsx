@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '../config';
 import {
   Filter,
   SlidersHorizontal,
@@ -52,7 +53,7 @@ const ShopPage = ({
         if (inStockOnly) params.append('inStock', 'true');
         if (sortBy) params.append('sort', sortBy === 'popularity' ? 'rating' : sortBy);
 
-        const res = await fetch(`/api/products?${params.toString()}`);
+        const res = await fetch(`${API_BASE}/products?${params.toString()}`);
         const data = await res.json();
         if (data.success) {
           let list = data.products || [];

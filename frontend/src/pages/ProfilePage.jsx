@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '../config';
 import {
   User,
   Package,
@@ -47,7 +48,7 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
     const fetchOrders = async () => {
       if (!user?.token) return;
       try {
-        const res = await fetch('/api/orders/myorders', {
+        const res = await fetch(`${API_BASE}/orders/myorders`, {
           headers: { Authorization: `Bearer ${user.token}` },
         });
         const data = await res.json();

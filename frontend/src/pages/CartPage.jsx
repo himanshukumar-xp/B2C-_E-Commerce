@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { API_BASE } from '../config';
 import {
   Trash2,
   Plus,
@@ -63,7 +64,7 @@ const CartPage = ({ onNavigateCheckout, onContinueShopping }) => {
     if (!isAuthenticated || !user?.token) return;
     setLoadingOrders(true);
     try {
-      const res = await fetch('/api/orders/myorders', {
+      const res = await fetch(`${API_BASE}/orders/myorders`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
       const data = await res.json();

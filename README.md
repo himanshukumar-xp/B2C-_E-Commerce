@@ -248,33 +248,44 @@ Set these in `backend/.env` (see `backend/.env.example`):
 | `MONGO_URI` | embedded | leave as `embedded` for the local database, or give a MongoDB connection string |
 | `CLIENT_URL` | - | optional extra frontend address allowed by CORS |
 
-The frontend calls relative `/api` URLs. Locally Vite proxies them to
-`http://localhost:5000`; on Vercel the rewrite in the root `vercel.json` sends
-`/api/*` to the backend function. If you change the backend `PORT` locally, update
-the proxy target in `frontend/vite.config.js` to match.
+The frontend gets its API address from `VITE_API_URL` (see `frontend/src/config.js`).
+Locally it is unset, so the frontend uses relative `/api` URLs and Vite proxies them
+to `http://localhost:5000`. If you change the backend `PORT` locally, update the
+proxy target in `frontend/vite.config.js` to match.
 
-## Deploying to Vercel (frontend + backend in one project)
+## Deploying: frontend on Vercel, backend on Render
 
-The repo root `vercel.json` builds the frontend (`frontend/dist`) and rewrites
-`/api/*` to `api/index.js`, which loads the Express app from `backend/server.js`.
-Frontend and API are then served from the same domain, so no CORS setup is needed.
+**Backend on Render**
 
-1. Import this repo in Vercel and leave **Root Directory** as the repo root
-   (do not set it to `backend` — that is only for the optional backend-only setup below).
-2. Add these environment variables in the Vercel project settings:
+1. Create a new Web Service from this repo and set **Root Directory** to `backend`.
+2. Build command: `npm install` — Start command: `node server.js`
+3. Add environment variables:
    - `MONGO_URI` — a real MongoDB connection string (for example a free Atlas cluster;
      allow access from anywhere `0.0.0.0/0` if you just want it to work). The local
-     embedded database does not work on Vercel, and the backend fails with a clear
-     error if `MONGO_URI` is missing or still set to `embedded`.
+     embedded database (`MONGO_URI=embedded`) is only for your own machine — data
+     there is lost on every redeploy/restart on Render.
    - `JWT_SECRET` — a long random secret.
    - `NODE_ENV` — `production`
-3. Deploy. Open the deployment URL for the store, and
-   `https://<your-deployment>.vercel.app/api/health` to check the API.
-   On the first API request with an empty database, the demo data is seeded automatically.
+   - `CLIENT_URL` — your frontend's Vercel address (the backend also accepts
+     `*.vercel.app` origins automatically).
+4. Deploy, then check `https://<your-service>.onrender.com/api/health`. Opening the
+   service root URL shows a small "API is running" message. On the first request
+   against an empty database, the demo data is seeded automatically.
+   Note: the free Render plan sleeps after inactivity, so the first request after
+   a while can take up to a minute.
 
-Backend-only alternative: set Root Directory to `backend` instead — `backend/vercel.json`
-then deploys `server.js` alone as a function. In that setup set `CLIENT_URL` to your
-frontend's address and point the frontend at `https://<backend-deployment>/api`.
+**Frontend on Vercel**
+
+1. Import this repo in Vercel and leave **Root Directory** as the repo root.
+   The root `vercel.json` installs/builds `frontend/` and serves `frontend/dist`.
+2. Add this environment variable, then deploy (or redeploy after adding it):
+   - `VITE_API_URL` — your Render backend address including `/api`,
+     for example `https://b2c-e-commerce.onrender.com/api`
+3. Open the Vercel deployment URL. The store now calls the Render backend directly.
+
+Backend-only on Vercel is still possible instead of Render: set Root Directory to
+`backend` (`backend/vercel.json` deploys `server.js` as a function) and give the
+frontend that deployment's `/api` address as `VITE_API_URL`.
 
 ## API summary
 
