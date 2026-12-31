@@ -70,6 +70,7 @@ const ShopPage = ({
 
   // Fetch products with all filters applied
   useEffect(() => {
+    let cancelled = false;
     const fetchCatalog = async () => {
       setLoading(true);
       try {
@@ -99,20 +100,23 @@ const ShopPage = ({
             list = list.filter((p) => (p.rating || 4.5) >= 4.0 && p.stock > 0);
           }
 
-          setProducts(list);
+          if (!cancelled) setProducts(list);
         } else {
-          setProducts(applyLocalFilters());
+          if (!cancelled) setProducts(applyLocalFilters());
         }
       } catch (err) {
         // Backend unreachable (e.g. Render asleep/suspended): use bundled catalog.
         console.error('Error fetching catalog, using bundled catalog:', err);
-        setProducts(applyLocalFilters());
+        if (!cancelled) setProducts(applyLocalFilters());
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchCatalog();
+    return () => {
+      cancelled = true;
+    };
   }, [searchQuery, selectedCategory, maxPrice, minRating, inStockOnly, sortBy, minDiscount, assuredOnly]);
 
   const handleResetFilters = () => {

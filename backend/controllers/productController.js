@@ -79,11 +79,13 @@ const getProducts = async (req, res) => {
     }
 
     const total = await Product.countDocuments(query);
+    // No populate() here: list/search responses don't include seller info,
+    // and skipping the join keeps the catalog endpoint fast. The single
+    // product endpoint still populates the seller.
     const products = await Product.find(query)
       .sort(sortOption)
       .skip(skip)
-      .limit(limit)
-      .populate('user', 'name email avatar');
+      .limit(limit);
 
     res.json({
       success: true,

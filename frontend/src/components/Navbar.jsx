@@ -73,9 +73,12 @@ const Navbar = ({
       return;
     }
 
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await apiFetch(`${API_BASE}/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`);
+        const res = await apiFetch(`${API_BASE}/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`, {
+          signal: controller.signal,
+        });
         const data = await res.json();
         if (data.success) {
           setSuggestions(data.products || []);
@@ -83,6 +86,7 @@ const Navbar = ({
           throw new Error('search unavailable');
         }
       } catch (e) {
+        if (controller.signal.aborted) return;
         // Backend unreachable: search the bundled catalog instead.
         const q = searchQuery.trim().toLowerCase();
         setSuggestions(
@@ -93,7 +97,10 @@ const Navbar = ({
       }
     }, 200);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [searchQuery]);
 
   // Global keyboard shortcut for search (⌘K or /)

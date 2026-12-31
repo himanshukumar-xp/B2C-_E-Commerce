@@ -104,4 +104,10 @@ productSchema.pre('save', function (next) {
   next();
 });
 
+// Indexes for the catalog filters/sorts used by getProducts
+productSchema.index({ category: 1, price: 1 });
+productSchema.index({ rating: -1, numReviews: -1 });
+productSchema.index({ isFeatured: 1 });
+productSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('Product', productSchema);

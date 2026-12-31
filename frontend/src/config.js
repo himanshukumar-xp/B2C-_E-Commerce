@@ -15,25 +15,42 @@ export const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_API_BASE).repla
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// fetch() wrapper: GET requests retry a couple of times on network errors / 5xx.
-// The free Render backend sleeps when idle and takes up to a minute to wake up,
-// so a single failed or 503 response shouldn't immediately empty the page.
+// fetch() wrapper: per-attempt timeout, optional caller AbortSignal, and one
+// quick retry for GETs on network errors / 5xx. Kept short so that when the
+// backend is down (Render asleep/suspended) the UI falls back to local data
+// in about a second instead of stalling for seconds on every keystroke.
 export async function apiFetch(url, options = {}) {
-  const method = (options.method || 'GET').toUpperCase();
-  const attempts = method === 'GET' ? 3 : 1;
+  const { signal: callerSignal, ...rest } = options;
+  const method = (rest.method || 'GET').toUpperCase();
+  const attempts = method === 'GET' ? 2 : 1;
   let lastError;
   for (let i = 1; i <= attempts; i++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const onCallerAbort = () => controller.abort();
+    if (callerSignal) {
+      if (callerSignal.aborted) {
+        clearTimeout(timer);
+        throw new Error('Aborted');
+      }
+      callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+    }
     try {
-      const res = await fetch(url, options);
+      const res = await fetch(url, { ...rest, signal: controller.signal });
+      clearTimeout(timer);
+      if (callerSignal) callerSignal.removeEventListener('abort', onCallerAbort);
       if (res.status >= 500 && i < attempts) {
-        await sleep(2000 * i);
+        await sleep(800);
         continue;
       }
       return res;
     } catch (err) {
+      clearTimeout(timer);
+      if (callerSignal) callerSignal.removeEventListener('abort', onCallerAbort);
       lastError = err;
+      if (callerSignal?.aborted) throw err;
       if (i < attempts) {
-        await sleep(2000 * i);
+        await sleep(800);
       } else {
         throw err;
       }

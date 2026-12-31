@@ -55,6 +55,9 @@ const connectDB = async () => {
 
     const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 5000,
+      // Small pool: cheaper/faster cold starts on small hosts (Render free tier).
+      maxPoolSize: 10,
+      minPoolSize: 0,
     });
 
     console.log(`MongoDB Connected: ${conn.connection.host}`);

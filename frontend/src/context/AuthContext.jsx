@@ -206,6 +206,7 @@ export const AuthProvider = ({ children }) => {
       return { success: false, message: 'Local user not found' };
     }
     setLoading(true);
+    let apiResponded = false;
     try {
       const res = await apiFetch(`${API_BASE}/auth/profile`, {
         method: 'PUT',
@@ -223,12 +224,27 @@ export const AuthProvider = ({ children }) => {
       }
 
       const data = await res.json();
+      apiResponded = true;
       if (!res.ok) {
         throw new Error(data.message || 'Profile update failed');
       }
       setUser(data.user);
       return { success: true, user: data.user };
     } catch (error) {
+      // Backend didn't respond at all: keep the edits on this device/session
+      // instead of failing the save. A real API rejection (apiResponded) or an
+      // expired session still returns the error.
+      if (!apiResponded && error.message !== 'Your session has expired. Please sign in again.') {
+        const updatedUser = {
+          ...user,
+          name: profileData.name ? String(profileData.name).trim() : user.name,
+          phone: profileData.phone !== undefined ? String(profileData.phone).trim() : user.phone,
+          avatar: profileData.avatar ? String(profileData.avatar).trim() : user.avatar,
+          address: { ...user.address, ...(profileData.address || {}) },
+        };
+        setUser(updatedUser);
+        return { success: true, user: updatedUser };
+      }
       return { success: false, message: error.message };
     } finally {
       setLoading(false);

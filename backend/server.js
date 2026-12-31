@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const path = require('path');
@@ -42,6 +43,9 @@ app.disable('x-powered-by');
 
 // Security Headers
 app.use(helmetMiddleware);
+
+// Gzip responses (product lists are the biggest payloads)
+app.use(compression());
 
 // CORS configuration - dynamic origin matching and credential support
 const allowedOrigins = [

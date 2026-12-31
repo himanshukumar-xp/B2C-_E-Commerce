@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
 import { getLocalOrders } from '../localStore';
+import { getAllProducts } from '../data/products';
 import {
   User,
   Package,
@@ -328,20 +329,64 @@ const ProfilePage = ({ onOpenShop, onViewProduct }) => {
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' }}>
-                {wishlist.map((productId) => (
-                  <div key={productId} className="glass-card" style={{ padding: '20px', borderRadius: 'var(--radius-lg)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginBottom: '8px', fontFamily: 'var(--font-mono)' }}>
-                      ID: {productId}
+                {wishlist.map((productId) => {
+                  const p = getAllProducts().find((x) => x._id === productId);
+                  return (
+                    <div key={productId} className="glass-card" style={{ padding: '20px', borderRadius: 'var(--radius-lg)', textAlign: 'center' }}>
+                      {p ? (
+                        <>
+                          <img
+                            src={p.images?.[0] || p.image || ''}
+                            alt={p.title}
+                            loading="lazy"
+                            onError={(e) => {
+                              if (!e.currentTarget.src.includes('picsum.photos')) {
+                                e.currentTarget.src = `https://picsum.photos/seed/${p._id}/700/700`;
+                              }
+                            }}
+                            style={{ width: '100%', height: '160px', objectFit: 'contain', marginBottom: '12px' }}
+                          />
+                          <div style={{ fontWeight: 700, marginBottom: '4px' }}>{p.title}</div>
+                          <div style={{ color: 'var(--text-dim)', marginBottom: '12px' }}>
+                            ${Number(p.discountPrice || p.price).toFixed(2)}
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px' }}>
+                            <button
+                              onClick={() => onViewProduct && onViewProduct(productId)}
+                              className="btn btn-secondary btn-sm"
+                              style={{ flex: 1, borderRadius: 'var(--radius-full)' }}
+                            >
+                              View Product
+                            </button>
+                            <button
+                              onClick={() => {
+                                addToCart(p, 1);
+                                addToast(`Added "${p.title}" to cart!`, 'success');
+                              }}
+                              className="btn btn-primary btn-sm"
+                              style={{ flex: 1, borderRadius: 'var(--radius-full)' }}
+                            >
+                              Add to Cart
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginBottom: '8px', fontFamily: 'var(--font-mono)' }}>
+                            ID: {productId}
+                          </div>
+                          <button
+                            onClick={() => onViewProduct && onViewProduct(productId)}
+                            className="btn btn-primary btn-sm"
+                            style={{ borderRadius: 'var(--radius-full)', width: '100%' }}
+                          >
+                            View Product
+                          </button>
+                        </>
+                      )}
                     </div>
-                    <button
-                      onClick={() => onViewProduct && onViewProduct(productId)}
-                      className="btn btn-primary btn-sm"
-                      style={{ borderRadius: 'var(--radius-full)', width: '100%' }}
-                    >
-                      View Product
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
