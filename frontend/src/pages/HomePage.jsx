@@ -25,6 +25,7 @@ import {
   Layers,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import { SAMPLE_PRODUCTS } from '../data/products';
 import { useToast } from '../context/ToastContext';
 
 const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
@@ -66,10 +67,33 @@ const HomePage = ({ onNavigateShop, onViewProduct, onSelectCategory }) => {
         const prodData = await prodRes.json();
         const catData = await catRes.json();
 
-        if (prodData.success) setFeaturedProducts(prodData.products || []);
-        if (catData.success) setCategories(catData.categories || []);
+        if (prodData.success) {
+          setFeaturedProducts(prodData.products || []);
+        } else {
+          setFeaturedProducts(SAMPLE_PRODUCTS);
+        }
+        if (catData.success) {
+          setCategories(catData.categories || []);
+        } else {
+          setCategories(
+            [...new Set(SAMPLE_PRODUCTS.map((p) => p.category))].map((name) => ({
+              name,
+              count: SAMPLE_PRODUCTS.filter((p) => p.category === name).length,
+              image: SAMPLE_PRODUCTS.find((p) => p.category === name)?.images?.[0],
+            }))
+          );
+        }
       } catch (err) {
-        console.error('Error fetching home data:', err);
+        // Backend unreachable (e.g. Render asleep/suspended): show bundled catalog.
+        console.error('Error fetching home data, using bundled catalog:', err);
+        setFeaturedProducts(SAMPLE_PRODUCTS);
+        setCategories(
+          [...new Set(SAMPLE_PRODUCTS.map((p) => p.category))].map((name) => ({
+            name,
+            count: SAMPLE_PRODUCTS.filter((p) => p.category === name).length,
+            image: SAMPLE_PRODUCTS.find((p) => p.category === name)?.images?.[0],
+          }))
+        );
       } finally {
         setLoading(false);
       }

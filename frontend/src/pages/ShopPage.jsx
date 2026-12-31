@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
+import { SAMPLE_PRODUCTS } from '../data/products';
 import {
   Filter,
   SlidersHorizontal,
@@ -40,6 +41,33 @@ const ShopPage = ({
     'Home & Living',
   ];
 
+  // Same filtering/sorting applied to the bundled catalog when the API is unreachable.
+  const applyLocalFilters = () => {
+    let list = [...SAMPLE_PRODUCTS];
+    const q = (searchQuery || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter((p) => [p.title, p.brand, p.description, p.category].join(' ').toLowerCase().includes(q));
+    }
+    if (selectedCategory && selectedCategory !== 'All') {
+      list = list.filter((p) => p.category?.toLowerCase() === selectedCategory.toLowerCase());
+    }
+    if (maxPrice < 1000) list = list.filter((p) => p.price <= maxPrice);
+    if (minRating > 0) list = list.filter((p) => p.rating >= minRating);
+    if (inStockOnly) list = list.filter((p) => p.stock > 0);
+    if (minDiscount > 0) {
+      list = list.filter((p) => {
+        if (!p.discountPrice || p.discountPrice >= p.price) return false;
+        return Math.round(((p.price - p.discountPrice) / p.price) * 100) >= minDiscount;
+      });
+    }
+    if (assuredOnly) list = list.filter((p) => (p.rating || 4.5) >= 4.0 && p.stock > 0);
+    if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+    else if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+    else if (sortBy === 'rating' || sortBy === 'popularity') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    else list.reverse();
+    return list;
+  };
+
   // Fetch products with all filters applied
   useEffect(() => {
     const fetchCatalog = async () => {
@@ -72,9 +100,13 @@ const ShopPage = ({
           }
 
           setProducts(list);
+        } else {
+          setProducts(applyLocalFilters());
         }
       } catch (err) {
-        console.error('Error fetching catalog:', err);
+        // Backend unreachable (e.g. Render asleep/suspended): use bundled catalog.
+        console.error('Error fetching catalog, using bundled catalog:', err);
+        setProducts(applyLocalFilters());
       } finally {
         setLoading(false);
       }

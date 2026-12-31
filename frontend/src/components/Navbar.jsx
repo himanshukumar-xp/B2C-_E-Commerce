@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { API_BASE, apiFetch } from '../config';
+import { SAMPLE_PRODUCTS } from '../data/products';
 import {
   Search,
   ShoppingCart,
@@ -78,9 +79,17 @@ const Navbar = ({
         const data = await res.json();
         if (data.success) {
           setSuggestions(data.products || []);
+        } else {
+          throw new Error('search unavailable');
         }
       } catch (e) {
-        // silent fail
+        // Backend unreachable: search the bundled catalog instead.
+        const q = searchQuery.trim().toLowerCase();
+        setSuggestions(
+          SAMPLE_PRODUCTS.filter((p) =>
+            [p.title, p.brand, p.description, p.category].join(' ').toLowerCase().includes(q)
+          ).slice(0, 5)
+        );
       }
     }, 200);
 

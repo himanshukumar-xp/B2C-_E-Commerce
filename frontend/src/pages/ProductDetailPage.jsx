@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API_BASE, apiFetch } from '../config';
+import { SAMPLE_PRODUCTS } from '../data/products';
 import {
   Star,
   ShoppingCart,
@@ -48,9 +49,15 @@ const ProductDetailPage = ({ productId, onBack, onNavigateCheckout, onOpenAuth }
       const data = await res.json();
       if (data.success) {
         setProduct(data.product);
+      } else {
+        const local = SAMPLE_PRODUCTS.find((p) => p._id === productId);
+        if (local) setProduct(local);
       }
     } catch (err) {
-      console.error('Error fetching product details:', err);
+      // Backend unreachable: fall back to the bundled catalog entry.
+      console.error('Error fetching product details, using bundled catalog:', err);
+      const local = SAMPLE_PRODUCTS.find((p) => p._id === productId);
+      if (local) setProduct(local);
     } finally {
       setLoading(false);
     }
