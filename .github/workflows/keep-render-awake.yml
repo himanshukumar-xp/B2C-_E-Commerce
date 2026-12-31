@@ -7,10 +7,16 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+  # Also run once when this workflow file changes, so setup problems are visible right away.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/keep-render-awake.yml'
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Ping health endpoint
         run: curl -fsS --max-time 120 https://b2c-e-commerce.onrender.com/api/health || true
